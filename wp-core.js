@@ -276,8 +276,9 @@
   class DemoAbort extends Error {}
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const CURSOR = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 3l14 8-6.2 1.6L9.6 19Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-  const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeInOut = t => -(Math.cos(Math.PI * t) - 1) / 2;
   const BEAT_VH = 0.4;
+  const PACE = 1.3;
 
   const countBeats = script => (script.toString().match(/\.say\(\s*["'`]\s*[^"'`\s]/g) || []).length;
 
@@ -332,12 +333,13 @@
       return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2 };
     };
     const guard = mine => { if (mine !== token) throw new DemoAbort(); };
-    const speedy = () => shown < state.target;
+    // Forward scrolling plays every step at a natural pace. Only a rewind replay or an off-screen prototype is fast-forwarded.
+    const speedy = () => state.offscreen || (state.fast && shown < state.target);
     const release = () => { const list = waiters; waiters = []; list.forEach(done => done()); };
 
     const helpers = mine => {
       let beat = -1;
-      const pause = async ms => { await sleep(speedy() ? Math.min(ms, 25) : ms); guard(mine); };
+      const pause = async ms => { await sleep(speedy() ? Math.min(ms, 25) : ms * PACE); guard(mine); };
       const find = async target => {
         for (let tries = 0; tries < 80; tries += 1) {
           guard(mine);
@@ -348,7 +350,7 @@
         throw new Error("demo target not found");
       };
       const glide = (from, to, ms, onFrame) => new Promise(done => {
-        const total = speedy() ? 0 : ms;
+        const total = speedy() ? 0 : ms * PACE;
         const t0 = performance.now();
         const tick = now => {
           if (mine !== token) return done();
@@ -363,7 +365,8 @@
       const move = async (target, ms = 650) => {
         const el = await find(target);
         const to = typeof target === "object" && "x" in target ? target : centre(el);
-        await glide({ ...pos }, to, ms, place);
+        const dist = Math.hypot(to.x - pos.x, to.y - pos.y);
+        await glide({ ...pos }, to, Math.max(ms, Math.min(1100, 380 + dist * 0.8)), place);
         guard(mine);
         return el;
       };
@@ -385,14 +388,14 @@
         await pause(160);
         return el;
       };
-      const type = async (target, text, cps = 16) => {
+      const type = async (target, text, cps = 11) => {
         const el = await click(target, 500);
         for (const ch of text) {
           guard(mine);
           if ("value" in el) el.value += ch;
           else el.textContent += ch;
           el.dispatchEvent(new InputEvent("input", { bubbles: true, data: ch, inputType: "insertText" }));
-          await pause(1000 / cps);
+          await pause((1000 / cps) * (0.7 + Math.random() * 0.8));
         }
         el.dispatchEvent(new Event("change", { bubbles: true }));
         return el;
@@ -433,11 +436,13 @@
             guard(mine);
           }
           shown = beat;
+          if (shown >= state.target) state.fast = false;
         }
         if (text) {
           caption.textContent = text;
           caption.dataset.on = "true";
         }
+        if (text && !speedy()) await sleep(550);
         if (ms) await pause(Math.min(ms, 400));
       };
       const wait = ms => pause(ms);
@@ -459,6 +464,7 @@
     };
 
     const rewind = () => {
+      state.fast = true;
       stop();
       stage.dispatchEvent(new CustomEvent("wp-teardown"));
       mount(root);
@@ -471,6 +477,7 @@
       const progress = (state.pinTop - rect.top) / span;
       const next = progress < 0 ? -1 : Math.min(beats - 1, Math.floor(progress * beats));
       const near = rect.bottom > -innerHeight * 1.2 && rect.top < innerHeight * 2.2;
+      state.offscreen = rect.bottom < 0 || rect.top > innerHeight;
       if (next === state.target && (started || !near || next < 0)) return;
       state.target = next;
       if (next >= 0 && !started && !state.owned && near) run();
