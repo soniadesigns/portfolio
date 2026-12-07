@@ -475,7 +475,9 @@
       const rect = state.track.getBoundingClientRect();
       const span = Math.max(1, state.track.offsetHeight - state.rootHeight);
       const progress = (state.pinTop - rect.top) / span;
-      const next = progress < 0 ? -1 : Math.min(beats - 1, Math.floor(progress * beats));
+      // The demo always starts the same way: when the prototype scrolls into the lower part of the screen, before it pins.
+      const entered = rect.top < innerHeight * 0.75 && rect.bottom > innerHeight * 0.25;
+      const next = progress < 0 ? (entered ? 0 : -1) : Math.min(beats - 1, Math.floor(progress * beats));
       const near = rect.bottom > -innerHeight * 1.2 && rect.top < innerHeight * 2.2;
       state.offscreen = rect.bottom < 0 || rect.top > innerHeight;
       if (next === state.target && (started || !near || next < 0)) return;

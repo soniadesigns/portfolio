@@ -249,3 +249,12 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-event
 .voices-list li { padding-top: 22px; border-top: 1px solid rgb(244 239 232 / 28%); }
 .voices-list blockquote { font-size: clamp(22px, 2.2vw, 32px); font-weight: 500; line-height: 1.16; letter-spacing: -.03em; }
 .voices-list p { margin-top: 16px; opacity: .65; }
+
+/* ---- Why I lead design, and the reasons behind how I work ---- */
+.how-list .why { margin-top: 14px; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.45; color: #201e1f; }
+.how-list .why span { margin-right: 8px; color: var(--red); text-transform: uppercase; }
+.lead { background: #f5d23e; color: #201e1f; padding: clamp(80px, 14vh, 160px) var(--pad); }
+.lead-thesis { max-width: 1000px; margin: 0 auto clamp(30px, 6vh, 70px); font-size: clamp(34px, 5.6vw, 84px); font-weight: 700; line-height: .98; letter-spacing: -.045em; }
+.lead-list { max-width: 1000px; }
+.lead-list li { border-top-color: rgb(32 30 31 / 30%); }
+.lead-list p { color: #201e1f; }
