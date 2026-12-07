@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="37" height="20" viewBox="0 0 37 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Select All">
+<rect width="37" height="20" fill="#FAFAFA"/>
+<path id="Borders" d="M37 0V19V20H36H0V19H36V0H37Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FAFAFA"/>
+<path id="Caret" d="M34 16C34 16.5523 33.5523 17 33 17H21.4142C20.5233 17 20.0771 15.9229 20.7071 15.2929L32.2929 3.70711C32.9229 3.07714 34 3.52331 34 4.41421V16Z" fill-rule="evenodd" clip-rule="evenodd" fill="#BDBDBD"/>
+</g>
+</svg>

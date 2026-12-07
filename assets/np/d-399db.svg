@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Listening Rings">
+<mask id="stroke0_0_571" maskUnits="userSpaceOnUse" x="0" y="0" width="60" height="60" fill="black">
+<rect fill="white" width="60" height="60"/>
+<path d="M30 54C43.2548 54 54 43.2548 54 30C54 16.7452 43.2548 6 30 6C16.7452 6 6 16.7452 6 30C6 43.2548 16.7452 54 30 54Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path id="Inner" opacity="0.25" d="M30 54C43.2548 54 54 43.2548 54 30C54 16.7452 43.2548 6 30 6C16.7452 6 6 16.7452 6 30C6 43.2548 16.7452 54 30 54Z" stroke-width="12" stroke="#444791" mask="url(#stroke0_0_571)"/>
+</g>
+</svg>

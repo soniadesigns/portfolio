@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="14.2222" height="14.2222" viewBox="0 0 14.2222 14.2222" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="New Icons/Chat">
+<g id="Shape">
+<use xlink:href="#stroke0_0_10377" fill="#242424"/>
+<use xlink:href="#stroke0_0_10377" fill="url(#paint0_radial_0_10377)"/>
+</g>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_10377" cx="0" cy="0" r="1" gradientTransform="matrix(9.16543 16.1709 -20.6088 9.94803 2.89136 -1.08598)" gradientUnits="userSpaceOnUse">
+<stop offset="0.0661714" stop-color="#8C48FF"/>
+<stop offset="0.5" stop-color="#F2598A"/>
+<stop offset="0.895833" stop-color="#FFB152"/>
+</radialGradient>
+<path id="stroke0_0_10377" d="M12.6889 7C12.6889 3.85811 10.1419 1.31111 7 1.31111C3.85811 1.31111 1.31111 3.85811 1.31111 7L1.31636 7.24629L1.3344 7.51788C1.39952 8.23892 1.60025 8.9332 1.92387 9.57089L1.96889 9.656L1.32173 12.2471L1.31192 12.3066L1.31204 12.3645C1.32976 12.5729 1.53246 12.7333 1.75278 12.6783L4.34471 12.0311L4.43053 12.0769C5.21931 12.4769 6.0946 12.6889 7 12.6889C10.1419 12.6889 12.6889 10.1419 12.6889 7Z"/>
+</defs>
+</svg>
