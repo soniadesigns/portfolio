@@ -278,7 +278,7 @@
   const CURSOR = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 3l14 8-6.2 1.6L9.6 19Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   const easeInOut = t => -(Math.cos(Math.PI * t) - 1) / 2;
   const BEAT_VH = 0.4;
-  const PACE = 1.3;
+  const PACE = 0.8;
 
   const countBeats = script => (script.toString().match(/\.say\(\s*["'`]\s*[^"'`\s]/g) || []).length;
 
@@ -366,7 +366,7 @@
         const el = await find(target);
         const to = typeof target === "object" && "x" in target ? target : centre(el);
         const dist = Math.hypot(to.x - pos.x, to.y - pos.y);
-        await glide({ ...pos }, to, Math.max(ms, Math.min(1100, 380 + dist * 0.8)), place);
+        await glide({ ...pos }, to, Math.max(ms, Math.min(800, 300 + dist * 0.6)), place);
         guard(mine);
         return el;
       };
@@ -388,7 +388,7 @@
         await pause(160);
         return el;
       };
-      const type = async (target, text, cps = 11) => {
+      const type = async (target, text, cps = 15) => {
         const el = await click(target, 500);
         for (const ch of text) {
           guard(mine);
@@ -442,7 +442,7 @@
           caption.textContent = text;
           caption.dataset.on = "true";
         }
-        if (text && !speedy()) await sleep(550);
+        if (text && !speedy()) await sleep(300);
         if (ms) await pause(Math.min(ms, 400));
       };
       const wait = ms => pause(ms);
