@@ -241,3 +241,11 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-event
   .ch-art { position: relative; right: auto; bottom: auto; align-self: flex-end; width: min(30vw, 240px); }
   .people span { transition: none; }
 }
+
+/* ---- Colleague voices ---- */
+.voices { background: #161933; color: var(--cream); padding: clamp(80px, 14vh, 160px) var(--pad); }
+.voices .how-tag { margin-bottom: clamp(30px, 6vh, 70px); }
+.voices-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: clamp(36px, 5vw, 64px) clamp(28px, 4vw, 56px); max-width: 1240px; margin-inline: auto; }
+.voices-list li { padding-top: 22px; border-top: 1px solid rgb(244 239 232 / 28%); }
+.voices-list blockquote { font-size: clamp(22px, 2.2vw, 32px); font-weight: 500; line-height: 1.16; letter-spacing: -.03em; }
+.voices-list p { margin-top: 16px; opacity: .65; }
