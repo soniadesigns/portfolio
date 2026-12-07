@@ -277,7 +277,7 @@
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const CURSOR = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 3l14 8-6.2 1.6L9.6 19Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   const easeInOut = t => -(Math.cos(Math.PI * t) - 1) / 2;
-  const BEAT_VH = 0.4;
+  const BEAT_VH = 0.3;
   const PACE = 0.8;
 
   const countBeats = script => (script.toString().match(/\.say\(\s*["'`]\s*[^"'`\s]/g) || []).length;

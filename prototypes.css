@@ -260,7 +260,7 @@
 .wp-blockform h3 { margin: 0 0 4px; font-size: 15px; }
 .wp-rowset { margin: 10px 0; padding: 8px 10px; border: 1px solid var(--wp-line); border-radius: 8px; }
 .wp-rowset legend { font-size: 12px; color: var(--wp-muted); padding: 0 4px; }
-.wp-report-scroll { max-height: 700px; overflow: auto; border: 1px solid var(--line); background: #fff; overscroll-behavior: contain; }
+.wp-report-scroll { max-height: 700px; overflow: auto; border: 1px solid var(--line); background: #fff; overscroll-behavior: auto; }
 
 /* Bebop */
 .wp-bebop { min-height: 560px; }

@@ -71,7 +71,7 @@
 
 /* ---------- Teams profile card over the window ---------- */
 .ve-profile { position: absolute; left: 316px; top: 131px; display: flex; flex-direction: column; width: 800px; height: 725px; overflow: hidden; border-radius: 8px; background: #fff; box-shadow: 0 0 2px rgb(0 0 0 / 12%), 0 8px 16px rgb(0 0 0 / 14%); }
-.ve-ev-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ve-ev-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: auto; }
 .ve-ev-body img { width: 800px; height: 772px; }
 
 /* ---------- Me menu ---------- */

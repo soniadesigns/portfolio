@@ -83,7 +83,7 @@
 /* Chat column (shared by the full view and the side-by-side view) */
 .cu-chat { position: absolute; left: 516px; top: 60px; width: 852px; height: 960px; }
 .cu-page.is-sxs .cu-chat { left: 68px; top: 72px; width: 592px; }
-.cu-scroll { position: absolute; left: 0; top: 14px; width: 852px; height: 763px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: transparent transparent; overscroll-behavior: contain; }
+.cu-scroll { position: absolute; left: 0; top: 14px; width: 852px; height: 763px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: transparent transparent; overscroll-behavior: auto; }
 .cu-scroll:hover, .cu-scroll:focus-within { scrollbar-color: #c8c8c8 transparent; }
 .cu-page.is-sxs .cu-scroll { top: 0; width: 592px; height: 759px; }
 .cu-out { margin-left: 40px; width: 772px; padding-top: 4px; padding-bottom: 28px; }
@@ -228,7 +228,7 @@
 .cu-search .clr { width: 20px; height: 20px; border-radius: 4px; flex: none; }
 .cu-search .clr:hover { background: rgba(0, 0, 0, 0.06); }
 .cu-search .clr img { width: 20px; height: 20px; }
-.cu-comp-body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: transparent transparent; overscroll-behavior: contain; }
+.cu-comp-body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: transparent transparent; overscroll-behavior: auto; }
 .cu-comp-body:hover { scrollbar-color: #c8c8c8 transparent; }
 .cu-lbl { padding: 0 16px 6px; font-size: 12px; line-height: 16px; font-weight: 600; color: #424242; }
 .cu-lbl.first { margin-top: 23px; }

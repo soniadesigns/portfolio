@@ -164,6 +164,7 @@
   let returnFocus = null;
   function setIndex(open) {
     indexPanel.hidden = !open;
+    const mainEl = document.getElementById("main"); if (mainEl) mainEl.inert = open;
     indexBtn.setAttribute("aria-expanded", String(open));
     document.body.style.overflow = open ? "hidden" : "";
     document.body.classList.toggle("index-open", open);
@@ -489,4 +490,28 @@
   paintWords();
   paintScene();
   onScroll();
+})();
+
+/* ---- Count-up for the at-a-glance numbers ---- */
+(() => {
+  const nums = [...document.querySelectorAll(".proof .num")];
+  if (!nums.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const io = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      io.unobserve(entry.target);
+      const el = entry.target;
+      const end = Number(el.dataset.count);
+      const suffix = el.dataset.suffix || "";
+      const t0 = performance.now();
+      const step = now => {
+        const p = Math.min(1, (now - t0) / 900);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = `${Math.round(end * eased)}${suffix}`;
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+  }, { threshold: 0.6 });
+  nums.forEach(el => io.observe(el));
 })();
