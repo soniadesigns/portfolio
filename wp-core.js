@@ -328,10 +328,13 @@
       const candidates = [...stage.querySelectorAll(target.css || "*")];
       return candidates.find(el => (target.text ? el.textContent.trim() === target.text || el.getAttribute("aria-label") === target.text : true)) || null;
     };
+    // The prototype can be scaled up while the demo runs, so screen pixels are converted to stage pixels.
+    const zoom = () => (stage.offsetWidth ? stage.getBoundingClientRect().width / stage.offsetWidth : 1) || 1;
     const centre = el => {
       const r = el.getBoundingClientRect();
       const s = stage.getBoundingClientRect();
-      return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2 };
+      const k = zoom();
+      return { x: (r.left - s.left + r.width / 2) / k, y: (r.top - s.top + r.height / 2) / k };
     };
     const guard = mine => { if (mine !== token) throw new DemoAbort(); };
     // Forward scrolling plays every step at a natural pace. Only a rewind replay or an off-screen prototype is fast-forwarded.
@@ -376,7 +379,7 @@
         const el = await move(target, ms);
         const c = centre(el);
         const sr = stage.getBoundingClientRect();
-        const init = { clientX: c.x + sr.left, clientY: c.y + sr.top, button: 0, buttons: 1 };
+        const init = { clientX: c.x * zoom() + sr.left, clientY: c.y * zoom() + sr.top, button: 0, buttons: 1 };
         cursor.classList.add("is-down");
         fire(el, "pointerdown", init);
         el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, ...init }));
@@ -419,7 +422,7 @@
         const sr = stage.getBoundingClientRect();
         const start = centre(a);
         const end = typeof to === "object" && "x" in to ? to : centre(await find(to));
-        const init = (x, y, buttons) => ({ clientX: x + sr.left, clientY: y + sr.top, button: 0, buttons });
+        const init = (x, y, buttons) => ({ clientX: x * zoom() + sr.left, clientY: y * zoom() + sr.top, button: 0, buttons });
         cursor.classList.add("is-down");
         fire(a, "pointerdown", init(start.x, start.y, 1));
         await glide(start, end, ms, point => { place(point); fire(a, "pointermove", init(point.x, point.y, 1)); });
@@ -471,9 +474,30 @@
       mount(root);
     };
 
+    /* While the demo runs the prototype grows to fill the screen, then settles back as the page scrolls on. */
+    const grow = rect => {
+      const on = innerWidth >= 900 && rect.top < state.pinTop + innerHeight * 0.2 && rect.bottom > state.pinTop + state.rootHeight + 4;
+      let k = 1, tx = 0;
+      if (on) {
+        const noteH = root.querySelector(".wp-note")?.offsetHeight || 0;
+        const barH = root.querySelector(".wp-bar")?.offsetHeight || 0;
+        const visibleH = state.rootHeight - noteH;
+        const w = root.offsetWidth;
+        k = Math.min(1.45, (innerWidth - 2 * 28) / w, (innerHeight - state.pinTop - 14) / visibleH);
+        k = Math.max(1, k);
+        const left = state.track.getBoundingClientRect().left + root.offsetLeft;
+        tx = (innerWidth - w * k) / 2 - left;
+        root.style.setProperty("--grow-pad", `${Math.round(barH)}px`);
+      }
+      root.classList.toggle("is-grown", on && k > 1.01);
+      root.style.transform = k > 1.01 ? `translateX(${tx.toFixed(1)}px) scale(${k.toFixed(4)})` : "";
+    };
+
     const driveFromScroll = () => {
-      if (state.owned || !state.track) return;
+      if (!state.track) return;
       const rect = state.track.getBoundingClientRect();
+      grow(rect);
+      if (state.owned) return;
       const span = Math.max(1, state.track.offsetHeight - state.rootHeight - state.hold);
       const progress = (state.pinTop - rect.top) / span;
       // The demo always starts the same way: when the prototype scrolls into the lower part of the screen, before it pins.

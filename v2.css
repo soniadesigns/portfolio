@@ -309,3 +309,11 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 79; pointer-event
 .work-list li { padding: 0; }
 .work-list a { padding: clamp(14px, 2vw, 22px) 0; }
 .lead-thesis { margin-inline: 0; }
+
+/* demo grows to fill the screen while it plays */
+.ch-proto [data-wp].wp-sticky { transform-origin: 0 0; transition: transform 700ms cubic-bezier(0.23, 1, 0.32, 1); will-change: transform; }
+.ch-proto [data-wp].is-grown .wp-note { opacity: 0; transition: opacity 200ms ease; }
+@media (min-width: 1100px) {
+  .ch-proto [data-wp].is-grown .wp-caption { left: 50%; right: auto; top: -46px; bottom: auto; width: auto; max-width: min(560px, calc(100% - 32px)); padding: 8px 16px; border-radius: 999px; background: var(--sc); color: var(--bg); font: 600 14px/1.35 var(--sans); letter-spacing: 0; text-align: center; transform: translate(-50%, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .ch-proto [data-wp].wp-sticky { transition: none; } }
