@@ -138,7 +138,7 @@
 .mm-persp[aria-expanded="true"] .mm-persp-chev { transform: rotate(180deg); }
 .mm-sources-btn { height: 34px; padding: 0 12px; border-radius: 17px; font-size: 15px; line-height: 22px; color: #242424; }
 .mm-menu-wrap { position: relative; }
-.mm-menu { position: absolute; top: calc(100% + 12px); left: -8px; z-index: 9; width: 306px; padding: 14px 8px 8px; border-radius: 18px; background: #fff; box-shadow: var(--mm-pop); animation: mm-menu-in 160ms cubic-bezier(0.23, 1, 0.32, 1) both; transform-origin: 20px 0; }
+.mm-menu { position: absolute; top: calc(100% + 12px); left: -8px; z-index: 9; width: 340px; padding: 14px 8px 8px; border-radius: 18px; background: #fff; box-shadow: var(--mm-pop); animation: mm-menu-in 160ms cubic-bezier(0.23, 1, 0.32, 1) both; transform-origin: 20px 0; }
 .mm-menu--export { left: auto; right: -6px; width: 232px; padding: 8px; }
 @keyframes mm-menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
 .mm-menu-head { margin: 0 0 6px; padding: 0 12px; font-size: 12px; line-height: 16px; font-weight: 600; color: #242424; }
@@ -147,9 +147,16 @@
 .mm-menu-ico { display: flex; padding-top: 2px; color: #242424; }
 .mm-menu-ico[data-model] { color: var(--mt); }
 .mm-menu-item--plain .mm-menu-ico { padding-top: 0; }
-.mm-menu-text { display: flex; flex-direction: column; }
+.mm-menu-text { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.mm-menu-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.mm-menu-share { font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; color: #5d5d5d; }
+.mm-menu-meter { display: block; height: 3px; margin-top: 8px; border-radius: 2px; background: #ececec; overflow: hidden; }
+.mm-menu-meter span { display: block; height: 100%; border-radius: 2px; background: var(--mt); }
+.mm-menu-now { flex: none; align-self: center; margin-left: 2px; padding: 2px 8px; border-radius: 10px; background: #f0f0f0; font-size: 11px; line-height: 16px; color: #424242; white-space: nowrap; }
+.mm-menu-now[hidden] { display: none; }
 .mm-menu-sub { font-size: 12px; line-height: 16px; color: #5d5d5d; }
 .mm-menu-item[aria-checked="true"] { background: #f5f5f5; }
+.mm-menu-item:hover { background: #f7f7f7; }
 .mm-menu-item:focus-visible { background: #f0f0f0; }
 .mm-menu-status { margin: 0; padding: 4px 12px 6px; font-size: 12px; line-height: 16px; color: #5d5d5d; }
 .mm-menu-status:empty { display: none; }

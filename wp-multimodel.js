@@ -405,9 +405,14 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
     const perspIcon = h("span", { class: "mm-persp-icon" }, glyph("perspective", 18));
     const perspText = h("span", { class: "mm-persp-text", text: "Report perspectives" });
     const perspBtn = h("button", { class: "mm-persp", type: "button", "aria-haspopup": "menu", "aria-expanded": "false" }, perspIcon, perspText, glyph("chevron", 16, "mm-persp-chev"));
-    const menuItem = (key, name, sub, icon) => h("button", { class: "mm-menu-item", type: "button", role: "menuitemradio", "aria-checked": "false", tabindex: "-1", "data-key": key || "all" },
-      h("span", { class: "mm-menu-ico", "data-model": key || null }, icon), h("span", { class: "mm-menu-text" }, h("span", { class: "mm-menu-name", text: name }), h("span", { class: "mm-menu-sub", text: sub })));
-    const modelItems = [menuItem(null, "Report perspective", "Summary and consolidated report", glyph("perspective", 18)), ...data.models.map(m => menuItem(m.key, m.name, PROVIDERS[m.key], mark(m.key, 18)))];
+    const menuItem = (key, name, sub, icon, share) => h("button", { class: "mm-menu-item", type: "button", role: "menuitemradio", "aria-checked": "false", tabindex: "-1", "data-key": key || "all" },
+      h("span", { class: "mm-menu-ico", "data-model": key || null }, icon),
+      h("span", { class: "mm-menu-text" },
+        h("span", { class: "mm-menu-top" }, h("span", { class: "mm-menu-name", text: name }), key ? h("span", { class: "mm-menu-share", text: `${share}%` }) : null),
+        h("span", { class: "mm-menu-sub", text: sub }),
+        key ? h("span", { class: "mm-menu-meter", "data-model": key, "aria-hidden": "true" }, h("span", { style: { width: `${share}%` } })) : null),
+      key ? h("span", { class: "mm-menu-now", text: "Reading now", hidden: true }) : null);
+    const modelItems = [menuItem(null, "Report perspective", "Summary and consolidated report", glyph("perspective", 18)), ...data.models.map(m => menuItem(m.key, m.name, `${m.role} \u00b7 ${PROVIDERS[m.key]}`, mark(m.key, 18), m.share))];
     modelItems[0].setAttribute("aria-checked", "true");
     const modelMenu = h("div", { class: "mm-menu mm-menu--models", role: "menu", "aria-label": "Models", hidden: true }, h("p", { class: "mm-menu-head", text: "Models" }), ...modelItems);
 
@@ -490,10 +495,14 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
     thread.classList.toggle("is-drafting", phase === "draft");
 
     /* ---- Focus: one model at a time, shared by chips, rows, labels, pills and the header menu ---- */
+    const paintDim = key => {
+      reportDoc.classList.toggle("is-focusing", Boolean(key));
+      for (const b of blocks) b.el.classList.toggle("is-dim", Boolean(key) && b.model !== key);
+    };
     const applyFocus = key => {
       focus = key;
       reportDoc.classList.toggle("is-focusing", Boolean(focus));
-      for (const b of blocks) b.el.classList.toggle("is-dim", Boolean(focus) && b.model !== focus);
+      paintDim(focus);
       for (const f of focusables) f.el.setAttribute("aria-pressed", String(f.key === focus));
       for (const row of modelRows) row.el.classList.toggle("is-focus", row.key === focus);
       for (const item of modelItems) item.setAttribute("aria-checked", String(item.dataset.key === (focus || "all")));
@@ -539,6 +548,30 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
         else if (event.key === "Tab") closeMenus(false);
       });
     }
+    /* The menu reads the report: it tags the model writing the section in view, previews a model on hover or focus, and jumps by first letter. */
+    const readingModel = () => {
+      const top = scroll.getBoundingClientRect().top + 150;
+      const hit = blocks.find(b => b.model && b.el.getBoundingClientRect().bottom > top);
+      return hit ? hit.model : null;
+    };
+    const markReading = () => {
+      const now = readingModel();
+      for (const item of modelItems) { const tag = item.querySelector(".mm-menu-now"); if (tag) tag.hidden = item.dataset.key !== now; }
+    };
+    const preview = key => paintDim(key === "all" ? null : key);
+    perspBtn.addEventListener("click", () => { if (!modelMenu.hidden) markReading(); });
+    scroll.addEventListener("scroll", () => { if (!modelMenu.hidden) markReading(); }, { passive: true });
+    for (const item of modelItems) {
+      item.addEventListener("pointerenter", () => { if (!modelMenu.hidden) preview(item.dataset.key); });
+      item.addEventListener("focus", () => { if (!modelMenu.hidden) preview(item.dataset.key); });
+    }
+    modelMenu.addEventListener("pointerleave", () => paintDim(focus));
+    new MutationObserver(() => { if (modelMenu.hidden) paintDim(focus); }).observe(modelMenu, { attributes: true, attributeFilter: ["hidden"] });
+    modelMenu.addEventListener("keydown", event => {
+      if (event.key.length !== 1 || event.metaKey || event.ctrlKey || event.altKey) return;
+      const hit = modelItems.find(i => i.querySelector(".mm-menu-name").textContent.toLowerCase().startsWith(event.key.toLowerCase()));
+      if (hit) { event.preventDefault(); hit.focus(); }
+    });
     modelItems.forEach(item => item.addEventListener("click", () => {
       const key = item.dataset.key === "all" ? null : item.dataset.key;
       applyFocus(key);
