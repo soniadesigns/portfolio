@@ -423,16 +423,11 @@ WP.register("report", (stage, { h, svg, scene, toast, reducedMotion }) => {
   stage.addEventListener("wp-teardown", () => observer.disconnect());
   syncBarWidth();
 
-  /* ---------- Immersive view: the Researcher chat in Microsoft 365 and its full-page reading environment (Figma "Immersive view") ---------- */
+  /* ---------- Immersive view in the Bebop shell: icon rail, floating header pills, serif editorial page and contents card ---------- */
   const IM = file => `assets/report/im/${file}`;
   const im = (file, cls, size = 20) => h("img", { src: IM(file), alt: "", class: cls, width: size, height: size, draggable: "false" });
   const NS = "http://www.w3.org/2000/svg";
-  const ICONS = {
-    maximize: ["M15.5 4c.28 0 .5.22.5.5v6a.5.5 0 0 1-1 0V5.7L5.7 15h4.8a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5v-6a.5.5 0 0 1 1 0v4.8L14.3 5H9.5a.5.5 0 0 1 0-1z"],
-    more: ["M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0m5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0M15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5"],
-    download: ["M15.5 17a.5.5 0 0 1 .09 1H4.5a.5.5 0 0 1-.09-1H15.5M10 2a.5.5 0 0 1 .5.41V14.3l3.64-3.65a.5.5 0 0 1 .64-.06l.07.06c.17.17.2.44.06.63l-.06.07-4.5 4.5a.5.5 0 0 1-.25.14L10 16a.5.5 0 0 1-.4-.2l-4.46-4.45a.5.5 0 0 1 .64-.76l.07.06 3.65 3.64V2.5c0-.27.22-.5.5-.5"]
-  };
-  const icon = (name, size = 20, cls) => {
+  const svgGlyph = (markup, size, cls) => {
     const el = document.createElementNS(NS, "svg");
     el.setAttribute("viewBox", "0 0 20 20");
     el.setAttribute("width", size);
@@ -440,15 +435,56 @@ WP.register("report", (stage, { h, svg, scene, toast, reducedMotion }) => {
     el.setAttribute("aria-hidden", "true");
     el.setAttribute("focusable", "false");
     if (cls) el.setAttribute("class", cls);
-    el.innerHTML = ICONS[name].map(d => `<path d="${d}" fill="currentColor"/>`).join("");
+    el.innerHTML = markup;
     return el;
   };
+  const stroke = d => `<g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
+  const GLYPHS = {
+    expand: stroke('<path d="M12 3.5h4.5V8M16.5 3.5 11 9M8 16.5H3.5V12M3.5 16.5 9 11"/>'),
+    more: '<path fill="currentColor" d="M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0m5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0M15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5"/>',
+    chevron: stroke('<path d="m5.5 8 4.5 4.5L14.5 8"/>'),
+    arrowLeft: stroke('<path d="M16 10H4m0 0 4.5-4.5M4 10l4.5 4.5"/>'),
+    arrowRight: stroke('<path d="M4 10h12m0 0-4.5-4.5M16 10l-4.5 4.5"/>'),
+    pages: stroke('<path d="M5.5 2.5h6l3.5 3.5v11a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1z"/><path d="M11 2.8V6.5h3.7M7.5 10h5M7.5 13h5"/>'),
+    word: stroke('<rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="m6.2 7.6 1.3 5 1.6-4.4 1.6 4.4 1.3-5"/>'),
+    ppt: stroke('<rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M8.3 14V6.8h2.2a2 2 0 0 1 0 4H8.3"/>'),
+    pdf: stroke('<path d="M5.5 2.5h6l3.5 3.5v11a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1z"/><path d="M7 14.2c1.2-1.3 2-3 2.3-5 .2 1.7 1.2 3 3 3.6M7 14.2c.9.2 3.4-.2 5.3-1"/>'),
+    infographic: stroke('<rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 14v-3M10 14V7M13 14v-5"/>'),
+    audio: stroke('<path d="M4 12v-1.5a6 6 0 0 1 12 0V12M4 12h2v4H5a1 1 0 0 1-1-1zM16 12h-2v4h1a1 1 0 0 0 1-1z"/>'),
+    download: stroke('<path d="M10 3v10m0 0 3.5-3.5M10 13 6.5 9.5M4 16.5h12"/>'),
+    copilot: stroke('<rect x="3.5" y="5.5" width="8.5" height="9" rx="3.2" transform="rotate(-18 7.75 10)"/><rect x="8" y="5.5" width="8.5" height="9" rx="3.2" transform="rotate(18 12.25 10)"/>'),
+    newchat: stroke('<path d="M9 4.5H5.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V11M15.3 3.3a1.2 1.2 0 0 1 1.7 1.7l-6.3 6.3-2.4.7.7-2.4z"/>'),
+    library: stroke('<path d="M4 4v12M8 4v12M12.3 5.2 15.8 16M11.2 4.1l1.3-.4"/>'),
+    agents: stroke('<circle cx="10" cy="10" r="7"/><path d="M6.2 13.8C7.6 8.8 11 6.6 13.8 6.2"/>'),
+    folder: stroke('<path d="M3 6.2a1 1 0 0 1 1-1h3.8L9.4 7H16a1 1 0 0 1 1 1v6.8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>'),
+    chats: stroke('<path d="M4 5.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H8l-3 2.5v-2.5a1 1 0 0 1-1-1z"/><path d="M15.5 7.5H16a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1v2l-2.2-2H11"/>'),
+    grid: '<g fill="currentColor"><circle cx="4.5" cy="4.5" r="1.2"/><circle cx="10" cy="4.5" r="1.2"/><circle cx="15.5" cy="4.5" r="1.2"/><circle cx="4.5" cy="10" r="1.2"/><circle cx="10" cy="10" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><circle cx="4.5" cy="15.5" r="1.2"/><circle cx="10" cy="15.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/></g>',
+    wave: stroke('<path d="M4 8.5v3M7 6v8M10 3.5v13M13 6.5v7M16 8.5v3"/>'),
+    chat: stroke('<path d="M4.5 4.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-3.5 2.5v-2.5h-1a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z"/>')
+  };
+  const glyph = (name, size = 20, cls) => svgGlyph(GLYPHS[name], size, cls);
 
   const TITLE = "Apollo Moon landing";
   const EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
+  const CHAT_LIST = ["Lowest performing store", "RFP for new market strategy", "Follow-up tasks for meeting", "FY23 budget summary", "Weather on upcoming trip", "Quick help with excel formula", "Vendor email response"];
+  const CONVERT = [["Pages", "pages"], ["Word", "word"], ["PowerPoint", "ppt"], ["PDF", "pdf"], ["Infographic", "infographic"], ["Audio Overview", "audio"]];
+  const INSIGHT_ICONS = ["icon-ruler.svg", "icon-weather-squalls.svg", "icon-rocket.svg"];
 
-  const canvasI = scene(stage, { width: 1912, height: 1032, crop: { x: 560, y: 0, w: 800, h: 1032 } });
-  canvasI.classList.add("rp-scene", "rp-i-app");
+  /* The sample text carries dashes; the portfolio avoids them, so colons, commas, hyphens and "to" stand in. */
+  const clean = text => String(text)
+    .replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g, "$1 to $2")
+    .replace(/\s+[\u2013\u2014]\s+/g, ": ")
+    .replace(/([A-Za-z])\u2013([A-Za-z])/g, "$1-$2")
+    .replace(/[\u2013\u2014]/g, ", ")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([,.;:])/g, "$1");
+  const titleNodes = title => {
+    const words = clean(title).split(" ");
+    return [`${words.slice(0, -2).join(" ")} `, h("em", { text: words.slice(-2).join(" ") })];
+  };
+
+  const canvasI = scene(stage, { width: 1912, height: 1032, crop: { x: 630, y: 0, w: 880, h: 1032 } });
+  canvasI.classList.add("rp-scene", "rp-b-app");
   const fitI = canvasI.parentElement;
   fitI.hidden = true;
   stage.prepend(bar);
@@ -458,121 +494,183 @@ WP.register("report", (stage, { h, svg, scene, toast, reducedMotion }) => {
 
   let built = null;
 
+  /* ---- The report page: the Apollo blocks restyled as one serif editorial column ---- */
+  const buildDocument = blocks => {
+    const doc = h("article", { class: "rp-d-doc", "aria-label": TITLE });
+    const sources = [];
+    let breaks = 0;
+    let section = -1;
+    let headings = 0;
+    const para = (text, grey) => h("p", { class: `rp-d-p${grey ? " is-grey" : ""}`, text: clean(text) });
+    const heading = (block) => {
+      const sub = block.tsz === 28;
+      const el = h(sub ? "h3" : "h2", { class: sub ? "rp-d-h3" : "rp-d-h2", id: `rp-d-h${headings++}`, text: clean(block.title) });
+      if (!sub) section += 1;
+      sources.push({ el, text: clean(block.title), sub, section: sub ? null : section });
+      return el;
+    };
+    for (const block of blocks) {
+      switch (block.t) {
+        case "header":
+          doc.append(h("h1", { class: "rp-d-title" }, ...titleNodes(block.title)), h("hr", { class: "rp-d-rule" }));
+          break;
+        case "st":
+          if (block.title) doc.append(heading(block));
+          doc.append(para(block.text, block.v === "b20g"));
+          for (const text of block.more || []) if (!/^["\u201C]/.test(text)) doc.append(para(text, block.v === "b20g"));
+          break;
+        case "p":
+          doc.append(para(block.text, block.v === "b20g"));
+          break;
+        case "brk":
+          breaks += 1;
+          doc.append(h("div", { class: "rp-d-divider" }, h("span", { class: "rp-d-num", text: block.num || String(breaks) }), h("span", { class: "rp-d-divider-line" }), block.label ? h("span", { class: "rp-d-kicker", text: clean(block.label) }) : null));
+          break;
+        case "quote":
+          doc.append(h("blockquote", { class: "rp-d-quote" }, h("p", { class: "rp-d-quote-text", text: clean(block.text) }), h("footer", { class: "rp-d-quote-cite", text: clean(block.cite.replace(/^\s*[\u2013\u2014]\s*/, "")) })));
+          break;
+        case "arch":
+          doc.append(h("div", { class: "rp-d-cards" }, ...block.items.map(item => h("article", { class: "rp-d-card" },
+            h("span", { class: "rp-d-card-n", text: item.n }), h("h4", { class: "rp-d-card-t", text: clean(item.title) }), h("p", { class: "rp-d-card-d", text: clean(item.text) })))));
+          break;
+        case "tl": {
+          const left = block.items.filter(item => item.side === "left");
+          const right = block.items.filter(item => item.side === "right");
+          const ordered = [];
+          for (let i = 0; i < Math.max(left.length, right.length); i++) { if (left[i]) ordered.push(left[i]); if (right[i]) ordered.push(right[i]); }
+          doc.append(h("ol", { class: "rp-d-tl", "aria-label": "Apollo mission timeline" }, ...ordered.map(item => h("li", { class: "rp-d-tl-item" },
+            h("span", { class: "rp-d-tl-year", text: item.year }),
+            h("div", { class: "rp-d-tl-body" }, h("span", { class: "rp-d-tl-date", text: item.date }), h("h4", { class: "rp-d-tl-title", text: clean(item.title) }), h("p", { class: "rp-d-tl-desc", text: clean(item.desc) }))))));
+          break;
+        }
+        case "insights":
+          doc.append(h("div", { class: "rp-d-cards" }, ...block.items.map((item, i) => h("article", { class: "rp-d-card" },
+            h("img", { src: A(INSIGHT_ICONS[i]), alt: "", class: "rp-d-card-ico", width: 28, height: 28, draggable: "false" }), h("h4", { class: "rp-d-card-t", text: clean(item.title) }), h("p", { class: "rp-d-card-d", text: clean(item.text) })))));
+          break;
+        default:
+      }
+    }
+    return { doc, sources };
+  };
+
   const buildApp = () => {
-    const reportDoc = buildDoc("apolloOne", "apollo");
-    const previewDoc = buildDoc("apolloOne", "apollo");
+    const blocks = window.RP_CONTENT.apolloOne;
+    const { doc: reportDoc, sources } = buildDocument(blocks);
+    const first = blocks.find(b => b.t === "st" && b.title);
+    const header = blocks.find(b => b.t === "header");
     let opened = false;
+    const timers = new Set();
+    const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); return id; };
+    stage.addEventListener("wp-teardown", () => { timers.forEach(clearTimeout); timers.clear(); });
 
-    /* Navigation, chat header, message footer and composer follow the Figma "Preview Card" frame: visual only. */
-    const row = (top, cls, ...kids) => h("span", { class: `rp-i-nav-row ${cls || ""}`, style: { top: `${top - 16}px` } }, ...kids);
-    const label = text => h("span", { class: "rp-i-nav-label", text });
-    const agent = (top, file, text, selected) => row(top, `rp-i-nav-agent${selected ? " is-selected" : ""}`, im(file, "rp-i-nav-ico"), label(text));
-    const nav = h("div", { class: "rp-i-nav", "aria-hidden": "true" },
-      row(30, "rp-i-nav-head", im("nav-m365.svg", "rp-i-nav-ico"), h("span", { class: "rp-i-nav-label rp-i-strong", text: "Microsoft 365" }), im("nav-sidebar.svg", "rp-i-nav-side")),
-      row(78, "", im("nav-search.svg", "rp-i-nav-ico"), label("Search")),
-      row(118, "", im("nav-chat.svg", "rp-i-nav-ico"), label("Chat")),
-      row(158, "rp-i-nav-group", h("span", { class: "rp-i-nav-label rp-i-strong", text: "Agents" }), im("nav-chevron.svg", "rp-i-nav-chev is-up", 20)),
-      h("span", { class: "rp-i-nav-accent" }),
-      agent(196, "nav-researcher.svg", "Researcher", true),
-      agent(234, "nav-eventify.svg", "Eventify"),
-      agent(272, "nav-idea-coach.svg", "Idea Coach"),
-      agent(310, "nav-planner.svg", "Planner"),
-      agent(348, "nav-prompt-coach.png", "Prompt Coach"),
-      row(386, "rp-i-nav-link", label("All agents")),
-      row(424, "rp-i-nav-link", label("Create agents")),
-      row(468, "rp-i-nav-group", h("span", { class: "rp-i-nav-label rp-i-strong", text: "Chats" }), im("nav-chevron.svg", "rp-i-nav-chev", 20)),
-      row(508, "rp-i-nav-group", h("span", { class: "rp-i-nav-label rp-i-strong", text: "Pages" }), im("nav-chevron.svg", "rp-i-nav-chev", 20)),
-      row(548, "", im("nav-notebooks.svg", "rp-i-nav-ico"), label("Notebooks")),
-      row(588, "", im("nav-create.svg", "rp-i-nav-ico"), label("Create")),
-      row(628, "", im("nav-apps.svg", "rp-i-nav-ico"), label("Apps")),
-      row(1002, "rp-i-nav-user", h("span", { class: "rp-i-nav-avatar" }, im("nav-avatar.png", "", 24), im("nav-presence.svg", "rp-i-nav-presence", 8)), label("Erika Fuller"), im("nav-more.svg", "rp-i-nav-side")));
+    /* ---- Navigation: the list in chat, the icon rail while reading ---- */
+    const row = (t, rt, cls, icon, text, extra) => h("span", { class: `rp-b-nav-row ${cls || ""}`, style: `--t: ${t}px; --rt: ${rt}px` }, icon, text ? h("span", { class: "rp-b-nav-label", text }) : null, extra);
+    const nav = h("div", { class: "rp-b-nav", "aria-hidden": "true" },
+      row(12, 12, "rp-b-nav-mark", glyph("copilot", 24), null, h("span", { class: "rp-b-nav-grid" }, glyph("grid", 20))),
+      row(49, 58, "", glyph("newchat", 20), "New Chat"),
+      row(83, 94, "", im("nav-search.svg", "", 20), "Search"),
+      row(117, 117, "rp-b-wide", glyph("library", 20), "Library"),
+      row(151, 130, "", glyph("agents", 20), "Agents"),
+      row(188, 188, "rp-b-wide rp-b-nav-sub", im("planet-outline.svg", "", 20), "Researcher"),
+      row(228, 228, "rp-b-wide", glyph("folder", 20), "Projects"),
+      row(268, 268, "rp-b-wide", glyph("chats", 20), "Chats"),
+      ...CHAT_LIST.map((text, i) => row(310 + i * 38, 310 + i * 38, "rp-b-wide rp-b-nav-chat", null, text)),
+      h("span", { class: "rp-b-nav-user" }, im("nav-avatar.png", "rp-b-avatar", 28), h("span", { class: "rp-b-nav-who" }, h("b", { text: "Andi Lane" }), "Premium")));
 
-    const crumb = h("span", { class: "rp-i-crumb" },
-      h("span", { class: "rp-i-crumb-btn is-strong" }, im("planet.svg", "", 20), "Researcher"),
-      im("chevron-right-12.svg", "rp-i-crumb-sep", 12),
-      h("span", { class: "rp-i-crumb-btn" }, "Recent Developments in Alzheimer\u2019s Research"));
-    const mainHeader = h("div", { class: "rp-i-main-head", "aria-hidden": "true" }, crumb,
-      h("span", { class: "rp-i-main-actions" },
-        h("span", { class: "rp-i-compose" }, im("compose.svg", "", 20)),
-        h("span", { class: "rp-i-plain-btn" }, im("shield-task.svg", "", 20)),
-        h("span", { class: "rp-i-plain-btn" }, im("more.svg", "", 20))));
+    /* ---- Convert to: pill row used at the end of the chat reply and at the end of the report ---- */
+    const convertRow = () => {
+      const notYet = name => { toast(stage, "Not part of this prototype"); live.textContent = `${name}: Not part of this prototype`; };
+      const scroller = h("div", { class: "rp-b-convert-scroll" }, ...CONVERT.map(([name, icon]) => {
+        const button = h("button", { class: "rp-b-pill", type: "button", "data-name": name }, glyph(icon, 20), name);
+        button.addEventListener("click", () => notYet(name));
+        return button;
+      }));
+      const step = dir => h("button", { class: "rp-b-step", type: "button", "aria-label": dir < 0 ? "Scroll formats left" : "Scroll formats right" }, glyph(dir < 0 ? "arrowLeft" : "arrowRight", 18));
+      const left = step(-1);
+      const right = step(1);
+      const sync = () => {
+        left.classList.toggle("is-off", scroller.scrollLeft <= 2);
+        right.classList.toggle("is-off", scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 2);
+      };
+      left.addEventListener("click", () => scroller.scrollBy({ left: -240, behavior: reducedMotion() ? "auto" : "smooth" }));
+      right.addEventListener("click", () => scroller.scrollBy({ left: 240, behavior: reducedMotion() ? "auto" : "smooth" }));
+      scroller.addEventListener("scroll", sync, { passive: true });
+      later(sync, 60);
+      later(sync, 600);
+      return h("section", { class: "rp-b-convert", "aria-label": "Convert to" }, h("h3", { class: "rp-b-convert-title", text: "Convert to" }), h("div", { class: "rp-b-convert-row" }, left, scroller, right));
+    };
+    const docEnd = convertRow();
+    docEnd.classList.add("rp-b-convert--doc");
+    reportDoc.append(docEnd);
 
-    /* ---- Chiclet: the report preview card in chat ---- */
-    const tip = text => h("span", { class: "rp-i-tip", text });
-    const card = h("button", { class: "rp-i-card", type: "button", "aria-label": "Open artifact: The Apollo Moon Landings" },
-      h("span", { class: "rp-i-card-actions", "aria-hidden": "true" },
-        h("span", { class: "rp-i-card-btn" }, icon("maximize", 20), tip("Expand")),
-        h("span", { class: "rp-i-card-btn" }, icon("more", 20), tip("More actions"))),
-      h("span", { class: "rp-i-card-preview", "aria-hidden": "true" }, h("span", { class: "rp-i-card-scaler" }, previewDoc)));
+    /* ---- Chat ---- */
+    const chatHead = h("div", { class: "rp-b-chat-head", "aria-hidden": "true" },
+      h("span", { class: "rp-b-chat-title" }, im("planet-outline.svg", "", 20), h("b", { text: TITLE }), h("span", { class: "rp-b-auto" }, "Auto", glyph("chevron", 14))),
+      h("span", { class: "rp-b-float rp-b-chat-actions" }, im("shield-check.svg", "", 20), glyph("chat", 20), glyph("more", 20)));
 
-    const footer = h("div", { class: "rp-i-msg-footer", "aria-hidden": "true" },
-      h("span", { class: "rp-i-foot-btns" }, ...["copy.svg", "like.svg", "dislike.svg", "refresh.svg", "more.svg"].map(file => h("span", { class: "rp-i-foot-btn" }, im(file, "", 20)))),
-      h("span", { class: "rp-i-foot-div" }),
-      h("span", { class: "rp-i-sources" },
-        h("span", { class: "rp-i-sources-stack" }, im("src-avatar.png", "rp-i-src-avatar", 20), h("span", { class: "rp-i-src-chip" }, im("src-word.svg", "", 16)), h("span", { class: "rp-i-src-chip" }, im("src-excel.svg", "", 16))),
-        "Sources"));
+    const tip = h("span", { class: "rp-b-tip", text: "Expand view" });
+    const card = h("button", { class: "rp-b-card", type: "button", "aria-label": "Expand view: The Apollo Moon Landings" },
+      h("span", { class: "rp-b-card-page", "aria-hidden": "true" },
+        h("span", { class: "rp-b-pv-title" }, ...titleNodes(header.title)),
+        h("span", { class: "rp-b-pv-rule" }),
+        h("span", { class: "rp-b-pv-h", text: clean(first.title) }),
+        h("span", { class: "rp-b-pv-p", text: clean(first.text) })),
+      h("span", { class: "rp-b-card-tools", "aria-hidden": "true" }, h("span", { class: "rp-b-tool" }, glyph("expand", 20), tip), h("span", { class: "rp-b-tool" }, glyph("more", 20))),
+      h("span", { class: "rp-b-card-chip", "aria-hidden": "true" }, im("planet.svg", "", 24), "Apollo Moon Landings"));
+    card.addEventListener("pointerenter", () => card.classList.add("is-hover"));
+    card.addEventListener("pointerleave", () => card.classList.remove("is-hover"));
 
-    const thread = h("div", { class: "rp-i-thread", role: "log", "aria-label": "Chat" },
-      h("p", { class: "rp-i-intro" }, h("span", { class: "rp-i-agent", "aria-hidden": "true" }, im("planet-outline.svg", "", 20)), "I am creating the research plan to include a comprehensive analysis of the Apollo Moon landing, examining its technological, political, and societal dimensions, along with key factors that shaped its development and impact."),
-      h("p", { class: "rp-i-reasoning", text: "Reasoning completed in 15 min \u00B7 32 citations \u00B7 120 sources" }),
-      card, footer);
+    const footer = h("div", { class: "rp-b-reply-foot", "aria-hidden": "true" },
+      h("span", { class: "rp-b-foot-btns" }, ...["copy.svg", "like.svg", "dislike.svg", "more.svg"].map(file => h("span", { class: "rp-b-foot-btn" }, im(file, "", 20)))),
+      h("span", { class: "rp-b-foot-div" }),
+      h("span", { class: "rp-b-sources" }, h("span", { class: "rp-b-sources-stack" }, im("src-avatar.png", "rp-b-src-avatar", 22), h("span", { class: "rp-b-src-chip" }, im("src-word.svg", "", 14)), h("span", { class: "rp-b-src-chip" }, im("src-excel.svg", "", 14))), "Sources"));
 
-    const composer = h("div", { class: "rp-i-composer", "aria-hidden": "true" },
-      h("div", { class: "rp-i-input" },
-        h("div", { class: "rp-i-input-inner" },
-          h("div", { class: "rp-i-input-text" }, h("span", { class: "rp-i-caret" })),
-          h("div", { class: "rp-i-input-controls" }, h("span", { class: "rp-i-input-btn" }, im("add.svg", "", 24)), h("span", { class: "rp-i-spacer" }), h("span", { class: "rp-i-input-btn" }, im("pen-sparkle.svg", "", 24)), h("span", { class: "rp-i-input-btn" }, im("mic.svg", "", 24)), h("span", { class: "rp-i-send" }, im("arrow-right.svg", "", 24))))),
-      h("p", { class: "rp-i-disclaimer", text: "AI-generated content may be incorrect" }));
+    const thread = h("div", { class: "rp-b-thread", role: "log", "aria-label": "Chat", tabindex: "0" },
+      h("div", { class: "rp-b-col" },
+        h("div", { class: "rp-b-user" }, h("p", { class: "rp-b-user-bubble", text: "Go ahead" })),
+        h("p", { class: "rp-b-intro", text: "I am creating the research plan to include a comprehensive analysis of the Apollo Moon landing, examining its technological, political, and societal dimensions, along with key factors that shaped its development and impact." }),
+        h("p", { class: "rp-b-reasoning", text: "Reasoning completed in 15 min \u00B7 32 citations \u00B7 120 sources" }),
+        card, convertRow(), footer));
 
-    const chat = h("div", { class: "rp-i-chat" }, mainHeader, thread, composer);
+    const composer = h("div", { class: "rp-b-composer", "aria-hidden": "true" },
+      h("div", { class: "rp-b-compose-row" },
+        im("add.svg", "rp-b-plus", 24),
+        h("span", { class: "rp-b-input" }, h("span", { class: "rp-b-placeholder", text: "Message Researcher" }), im("mic.svg", "", 20)),
+        h("span", { class: "rp-b-wave" }, glyph("wave", 20))),
+      h("p", { class: "rp-b-disclaimer", text: "AI-generated content may be incorrect" }));
 
-    /* ---- Reading panel: header, table of contents and report (Figma "ToC" and "Export" frames) ---- */
-    const statusChip = h("p", { class: "rp-i-chip-status", role: "status", "aria-live": "polite", hidden: true });
-    let statusTimer = 0;
+    const chat = h("div", { class: "rp-b-chat" }, chatHead, thread, composer);
+
+    /* ---- Reading page: floating header pills, contents card and the report ---- */
+    const statusChip = h("p", { class: "rp-b-status", role: "status", "aria-live": "polite", hidden: true });
     const showStatus = text => {
       statusChip.textContent = text;
       statusChip.hidden = false;
       live.textContent = text;
-      clearTimeout(statusTimer);
-      statusTimer = setTimeout(() => { statusChip.hidden = true; }, 4200);
+      later(() => { statusChip.hidden = true; }, 4200);
     };
 
-    const back = h("button", { class: "rp-i-back", type: "button", "aria-label": "Back to chat" }, im("arrow-left.svg", "", 20));
-    const shield = h("span", { class: "rp-i-iconbtn rp-i-static", role: "img", "aria-label": "Protected content" }, im("shield-check.svg", "", 20));
-    const shareBtn = h("button", { class: "rp-i-iconbtn", type: "button", "aria-label": "Share" }, im("share.svg", "", 20));
-    const exportBtn = h("button", { class: "rp-i-iconbtn", type: "button", "aria-haspopup": "menu", "aria-expanded": "false", "aria-label": "Export" }, im("arrow-export.svg", "", 20));
-    const moreBtn = h("button", { class: "rp-i-iconbtn", type: "button", "aria-label": "More actions" }, im("more.svg", "", 20));
-    const sourcesBtn = h("button", { class: "rp-i-sources-btn", type: "button" }, "Sources");
-    const menuStatus = h("p", { class: "rp-i-menu-status", role: "status", "aria-live": "polite" });
-    const EXPORTS = [
-      { key: "word", label: "Word", file: "word.svg" },
-      { key: "pdf", label: "PDF", file: "pdf.svg" },
-      { key: "pptx", label: "Powerpoint", file: "powerpoint.svg" },
-      { key: "html", label: "Download HTML", file: "arrow-export.svg" }
-    ];
-    const menuItems = EXPORTS.map(item => h("button", { class: "rp-i-menu-item", type: "button", role: "menuitem", tabindex: "-1", "data-key": item.key }, im(item.file, "", 20), h("span", { text: item.label })));
-    const menu = h("div", { class: "rp-i-menu", role: "menu", "aria-label": "Export", hidden: true }, ...menuItems, menuStatus);
+    const back = h("button", { class: "rp-b-icon rp-b-back", type: "button", "aria-label": "Back to chat" }, glyph("arrowLeft", 20));
+    const hdrLeft = h("div", { class: "rp-b-float rp-b-hdr-left" }, back, im("planet-outline.svg", "rp-b-hdr-glyph", 20), h("h2", { class: "rp-b-hdr-title", text: TITLE }));
 
-    const header = h("div", { class: "rp-i-header" },
-      h("div", { class: "rp-i-header-left" }, back, h("span", { class: "rp-i-header-icon", "aria-hidden": "true" }, im("planet-outline.svg", "", 20)), h("h2", { class: "rp-i-header-title", text: TITLE })),
-      h("div", { class: "rp-i-header-actions" }, shield, shareBtn, h("div", { class: "rp-i-export-wrap" }, exportBtn, menu), moreBtn, sourcesBtn));
+    const exportBtn = h("button", { class: "rp-b-icon rp-b-export", type: "button", "aria-haspopup": "menu", "aria-expanded": "false", "aria-label": "Export" }, im("arrow-export.svg", "", 20));
+    const menuStatus = h("p", { class: "rp-b-menu-status", role: "status", "aria-live": "polite" });
+    const EXPORTS = [["word", "Word", "word"], ["pdf", "PDF", "pdf"], ["pptx", "Powerpoint", "ppt"], ["html", "Download HTML", "download"]];
+    const menuItems = EXPORTS.map(([key, name, icon]) => h("button", { class: "rp-b-menu-item", type: "button", role: "menuitem", tabindex: "-1", "data-key": key }, h("span", { class: "rp-b-menu-ico" }, glyph(icon, 20)), h("span", { text: name })));
+    const menu = h("div", { class: "rp-b-menu", role: "menu", "aria-label": "Export", hidden: true }, ...menuItems, menuStatus);
+    const sourcesBtn = h("button", { class: "rp-b-sources-btn", type: "button" }, "Sources");
+    const shield = h("span", { class: "rp-b-icon rp-b-static", role: "img", "aria-label": "Protected content" }, im("shield-check.svg", "", 20));
+    const hdrRight = h("div", { class: "rp-b-float rp-b-hdr-right" }, shield, h("div", { class: "rp-b-menu-wrap" }, exportBtn, menu), sourcesBtn);
 
-    const scroll = h("div", { class: "rp-i-scroll", tabindex: "0", role: "region", "aria-label": "Report" });
-    const reportCol = h("div", { class: "rp-i-report" }, reportDoc);
+    const scroll = h("div", { class: "rp-b-scroll", tabindex: "0", role: "region", "aria-label": "Report" }, h("div", { class: "rp-b-page" }, reportDoc));
 
-    /* ---- Table of contents: built from the report's own headings ---- */
-    const headings = [...reportDoc.querySelectorAll("h1, h2, h3")].filter(el => el.textContent.trim() && !el.closest(".rp-tl, .rp-tl2"));
-    const entries = headings.map((el, i) => {
-      el.id = `rp-i-h${i}`;
-      return { id: el.id, el, text: el.textContent.replace(/\s+/g, " ").trim(), level: Math.min(Number(el.tagName[1]), 3) };
-    });
-    const tocHead = h("button", { class: "rp-i-toc-head", type: "button", "aria-expanded": "true", "aria-label": "Collapse table of contents" }, im("text-bullet-list.svg", "rp-i-toc-ico", 20), h("span", { class: "rp-i-toc-head-text", text: "Table of Contents" }));
-    const stripe = h("span", { class: "rp-i-toc-progress", "aria-hidden": "true" });
-    const tocList = h("ul", { class: "rp-i-toc-list" }, stripe);
+    /* ---- Contents card built from the report's own headings ---- */
+    const entries = sources.map(s => ({ ...s, id: s.el.id }));
+    const tocList = h("ul", { class: "rp-b-toc-list" });
     const linkEls = new Map();
     const jump = entry => {
       const s = scaleOf();
-      const top = scroll.scrollTop + (entry.el.getBoundingClientRect().top - scroll.getBoundingClientRect().top) / s - 16;
+      const top = scroll.scrollTop + (entry.el.getBoundingClientRect().top - scroll.getBoundingClientRect().top) / s - 150;
       scroll.scrollTo({ top: Math.max(0, top), behavior: reducedMotion() ? "auto" : "smooth" });
     };
     let activeId = null;
@@ -585,60 +683,44 @@ WP.register("report", (stage, { h, svg, scene, toast, reducedMotion }) => {
       }
     };
     entries.forEach(entry => {
-      const link = h("button", { class: "rp-i-toc-link", type: "button", title: entry.text }, h("span", { class: "rp-i-toc-link-text", text: entry.text }));
+      const link = h("button", { class: "rp-b-toc-link", type: "button", title: entry.text, "data-section": entry.sub ? null : String(entry.section) }, entry.text);
       link.addEventListener("click", () => { setActive(entry.id); jump(entry); });
       linkEls.set(entry.id, link);
-      tocList.append(h("li", { class: `rp-i-toc-item rp-i-toc-l${entry.level}` }, link));
+      tocList.append(h("li", { class: `rp-b-toc-item${entry.sub ? " is-sub" : ""}` }, link));
     });
-    const toc = h("nav", { class: "rp-i-toc", "aria-label": "Table of contents" }, tocHead, tocList);
-    tocHead.addEventListener("click", () => {
-      const collapsed = !toc.classList.contains("is-collapsed");
-      toc.classList.toggle("is-collapsed", collapsed);
-      tocHead.setAttribute("aria-expanded", String(!collapsed));
-      tocHead.setAttribute("aria-label", collapsed ? "Expand table of contents" : "Collapse table of contents");
-      tocHead.querySelector(".rp-i-toc-head-text").hidden = collapsed;
-      for (const [id, link] of linkEls) {
-        const entry = entries.find(e => e.id === id);
-        if (collapsed) link.setAttribute("aria-label", `Jump to ${entry.text}`); else link.removeAttribute("aria-label");
-      }
-      live.textContent = collapsed ? "Table of contents collapsed" : "Table of contents expanded";
+    const toc = h("nav", { class: "rp-b-toc", id: "rp-b-toc", "aria-label": "Table of contents" }, tocList);
+    const tocToggle = h("button", { class: "rp-b-toc-toggle", type: "button", "aria-expanded": "true", "aria-controls": "rp-b-toc", "aria-label": "Hide table of contents" }, im("text-bullet-list.svg", "", 20));
+    tocToggle.addEventListener("click", () => {
+      const on = toc.classList.contains("is-hidden");
+      toc.classList.toggle("is-hidden", !on);
+      toc.inert = !on;
+      tocToggle.setAttribute("aria-expanded", String(on));
+      tocToggle.setAttribute("aria-label", on ? "Hide table of contents" : "Show table of contents");
+      live.textContent = on ? "Table of contents shown" : "Table of contents hidden";
     });
 
     const updateToc = () => {
       if (panel.hidden || !entries.length) return;
       const s = scaleOf();
-      const threshold = scroll.getBoundingClientRect().top + 80 * s;
-      const tops = entries.map(e => e.el.getBoundingClientRect().top);
+      const threshold = scroll.getBoundingClientRect().top + 170 * s;
       let activeIdx = -1;
-      for (let i = 0; i < tops.length; i++) {
-        if (tops[i] <= threshold) activeIdx = i; else break;
+      for (let i = 0; i < entries.length; i++) {
+        if (entries[i].el.getBoundingClientRect().top <= threshold) activeIdx = i; else break;
       }
+      const atEnd = scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 4 && scroll.scrollTop > 0;
+      if (atEnd) activeIdx = entries.length - 1;
       setActive(entries[Math.max(0, activeIdx)].id);
-      const items = tocList.querySelectorAll("li");
-      let px = 0;
-      if (activeIdx >= 0 && activeIdx < tops.length - 1) {
-        const item = items[activeIdx];
-        const span = Math.max(1, tops[activeIdx + 1] - tops[activeIdx]);
-        const frac = Math.min(1, Math.max(0, (threshold - tops[activeIdx]) / span));
-        px = item.offsetTop + frac * item.offsetHeight;
-      } else if (activeIdx >= 0) {
-        const item = items[Math.min(activeIdx, items.length - 1)];
-        const frac = Math.min(1, Math.max(0, (threshold - tops[tops.length - 1]) / s / Math.max(1, scroll.clientHeight)));
-        px = item.offsetTop + frac * item.offsetHeight;
-      }
-      stripe.style.height = `${px}px`;
     };
     scroll.addEventListener("scroll", updateToc, { passive: true });
 
-    scroll.append(h("div", { class: "rp-i-toc-rail" }, toc), reportCol);
-    const footerNote = h("p", { class: "rp-i-reading-note", "aria-hidden": "true", text: "AI-generated content may be incorrect" });
-    const inner = h("div", { class: "rp-i-panel-inner" }, header, statusChip, scroll, footerNote);
-    const panel = h("section", { class: "rp-i-panel", hidden: true, "aria-label": `${TITLE}, report` }, inner);
-    const main = h("div", { class: "rp-i-main" }, chat);
-    const area = h("div", { class: "rp-i-area" }, nav, main, panel);
+    const note = h("p", { class: "rp-b-note", "aria-hidden": "true", text: "AI-generated content may be incorrect" });
+    const inner = h("div", { class: "rp-b-panel-inner" }, scroll, h("div", { class: "rp-b-fade", "aria-hidden": "true" }), note, tocToggle, toc, hdrLeft, hdrRight, statusChip);
+    const panel = h("section", { class: "rp-b-panel", hidden: true, "aria-label": `${TITLE}, report` }, inner);
+    const main = h("div", { class: "rp-b-main" }, chat);
+    const area = h("div", { class: "rp-b-area" }, nav, main, panel);
     canvasI.append(area);
 
-    /* ---- Menus ---- */
+    /* ---- Export menu ---- */
     const closeMenu = returnFocus => {
       if (menu.hidden) return;
       menu.hidden = true;
@@ -662,51 +744,81 @@ WP.register("report", (stage, { h, svg, scene, toast, reducedMotion }) => {
       else if (event.key === "End") move(menuItems.length - 1);
       else if (event.key === "Tab") closeMenu(false);
     });
+
+    const collectDocCss = async () => {
+      const rules = [];
+      for (const sheet of document.styleSheets) {
+        let list;
+        try { list = sheet.cssRules; } catch { continue; }
+        for (const rule of list) {
+          if (rule.type === CSSRule.FONT_FACE_RULE) {
+            const family = rule.style.getPropertyValue("font-family").replace(/["']/g, "").trim();
+            if (family !== "Selawik" && family !== "RP Serif") continue;
+            let text = rule.cssText;
+            const match = text.match(/url\(["']?([^"')]+)["']?\)/);
+            if (match) text = text.replace(match[0], `url("${await toDataUrl(new URL(match[1], sheet.href || location.href).href)}")`);
+            rules.push(text);
+          } else if (sheet.href && sheet.href.includes("piece-report.css") && (/\.rp-d-/.test(rule.cssText) || /^\.rp-scene\b/.test(rule.cssText))) {
+            rules.push(rule.cssText);
+          }
+        }
+      }
+      return rules.join("\n");
+    };
+    const downloadDoc = async () => {
+      const clone = reportDoc.cloneNode(true);
+      for (const image of clone.querySelectorAll("img")) image.setAttribute("src", await toDataUrl(new URL(image.getAttribute("src"), location.href).href));
+      clone.querySelector(".rp-b-convert")?.remove();
+      const css = await collectDocCss();
+      const html = `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${clean(header.title).replace(/</g, "&lt;")}</title>\n<style>\nbody{margin:0;background:#fff}\n.rp-scene{border-radius:0;padding:24px;overflow:visible}\n${css}\n</style>\n</head>\n<body>\n<main class="rp-scene">\n${clone.outerHTML}\n</main>\n</body>\n</html>\n`;
+      const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+      const link = h("a", { href: url, download: "apollo-moon-landings.html" });
+      document.body.append(link);
+      link.click();
+      link.remove();
+      later(() => URL.revokeObjectURL(url), 4000);
+    };
     menuItems.forEach((item, i) => item.addEventListener("click", async () => {
-      const spec = EXPORTS[i];
-      if (spec.key !== "html") {
-        menuStatus.textContent = `${spec.label}: Not part of this prototype`;
+      const [key, name] = EXPORTS[i];
+      if (key !== "html") {
+        menuStatus.textContent = `${name}: Not part of this prototype`;
         return;
       }
       closeMenu(true);
       try {
-        await downloadHtml(reportDoc, "apollo-moon-landings.html");
+        await downloadDoc();
         toast(stage, "Report downloaded as HTML");
         live.textContent = "Report downloaded as HTML";
       } catch {
         toast(stage, "Could not export the report");
       }
     }));
-    shareBtn.addEventListener("click", () => showStatus("Share: Not part of this prototype"));
-    moreBtn.addEventListener("click", () => showStatus("More actions: Not part of this prototype"));
     sourcesBtn.addEventListener("click", () => showStatus("Sources: Not part of this prototype"));
-    document.addEventListener("pointerdown", event => {
-      if (opened && !menu.hidden && !event.target.closest(".rp-i-export-wrap")) closeMenu(false);
-    });
-    stage.addEventListener("wp-teardown", () => { clearTimeout(statusTimer); });
+    const onPointerDown = event => {
+      if (opened && !menu.hidden && !event.target.closest(".rp-b-menu-wrap")) closeMenu(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    stage.addEventListener("wp-teardown", () => document.removeEventListener("pointerdown", onPointerDown));
 
-    /* ---- Open and close: FLIP from the chiclet's own rect ---- */
-    /* The Copilot window stays around the report: nav on the left, the chat as a side column on the right. */
+    /* ---- Open and close: FLIP from the card ---- */
+    const flip = s => {
+      const a = card.getBoundingClientRect();
+      const b = panel.getBoundingClientRect();
+      return { sx: a.width / b.width, sy: a.height / b.height, dx: (a.left - b.left) / s, dy: (a.top - b.top) / s, ok: b.width > 0 };
+    };
     const open = () => {
       if (opened) return;
       opened = true;
-      const s = scaleOf();
-      const cardRect = card.getBoundingClientRect();
       area.classList.add("is-reading");
-      chat.classList.add("is-side");
       panel.hidden = false;
       scroll.scrollTop = 0;
-      const panelRect = panel.getBoundingClientRect();
-      if (!reducedMotion() && panelRect.width) {
-        const sx = cardRect.width / panelRect.width;
-        const sy = cardRect.height / panelRect.height;
-        const dx = (cardRect.left - panelRect.left) / s;
-        const dy = (cardRect.top - panelRect.top) / s;
+      const f = flip(scaleOf());
+      if (!reducedMotion() && f.ok) {
         panel.animate([
-          { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, borderRadius: `${24 / sx}px / ${24 / sy}px` },
+          { transform: `translate(${f.dx}px, ${f.dy}px) scale(${f.sx}, ${f.sy})`, borderRadius: `${28 / f.sx}px / ${28 / f.sy}px` },
           { transform: "none", borderRadius: "0px" }
-        ], { duration: 300, easing: EASE });
-        inner.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], { duration: 300, easing: "linear" });
+        ], { duration: 320, easing: EASE });
+        inner.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], { duration: 320, easing: "linear" });
       }
       updateToc();
       back.focus({ preventScroll: true });
@@ -721,22 +833,15 @@ WP.register("report", (stage, { h, svg, scene, toast, reducedMotion }) => {
       const finish = () => {
         panel.hidden = true;
         area.classList.remove("is-reading");
-        chat.classList.remove("is-side");
         if (animate) card.focus({ preventScroll: true });
       };
       if (animate && !reducedMotion()) {
-        const s = scaleOf();
-        const panelRect = panel.getBoundingClientRect();
-        const cardRect = card.getBoundingClientRect();
-        const sx = cardRect.width / panelRect.width;
-        const sy = cardRect.height / panelRect.height;
-        const dx = (cardRect.left - panelRect.left) / s;
-        const dy = (cardRect.top - panelRect.top) / s;
+        const f = flip(scaleOf());
         inner.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: "linear", fill: "forwards" });
         const motion = panel.animate([
           { transform: "none", borderRadius: "0px" },
-          { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, borderRadius: `${24 / sx}px / ${24 / sy}px` }
-        ], { duration: 260, easing: EASE, fill: "forwards" });
+          { transform: `translate(${f.dx}px, ${f.dy}px) scale(${f.sx}, ${f.sy})`, borderRadius: `${28 / f.sx}px / ${28 / f.sy}px` }
+        ], { duration: 280, easing: EASE, fill: "forwards" });
         motion.finished.then(() => { motion.cancel(); inner.getAnimations().forEach(a => a.cancel()); finish(); }, finish);
       } else finish();
       live.textContent = "Back to chat";
@@ -791,26 +896,37 @@ WP.register("report", (stage, { h, svg, scene, toast, reducedMotion }) => {
 });
 
 WP.registerDemo("report", async d => {
+  const enter = el => el?.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
+  const leave = el => el?.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
   await d.say("Reports land in the chat as a preview card", 900);
-  await d.wait(600);
-  await d.say("Open the card to read the report beside the chat");
-  await d.click(".rp-i-card");
-  await d.wait(1300);
+  const card = d.el(".rp-b-card");
+  await d.move(card, 700);
+  enter(card);
+  await d.wait(1400);
+  leave(card);
+  await d.say("Expand view opens the report beside the icon rail");
+  await d.click(".rp-b-card");
+  await d.wait(1500);
   await d.say("The report reads like a designed document");
-  await d.scroll(".rp-i-scroll", 900, 1800);
+  await d.scroll(".rp-b-scroll", 900, 1800);
   await d.wait(500);
-  await d.say("The table of contents follows where you are");
-  await d.scroll(".rp-i-scroll", 2200, 1800);
+  await d.say("The contents card follows where you are");
+  await d.scroll(".rp-b-scroll", 2400, 1800);
   await d.wait(500);
   await d.say("Select a heading to jump to that section");
-  await d.click(".rp-i-toc-item:nth-of-type(3) .rp-i-toc-link");
+  await d.click('.rp-b-toc-link[data-section="3"]');
+  await d.wait(1500);
+  await d.say("Export and sources sit in the top right pill");
+  await d.click(".rp-b-export");
   await d.wait(1400);
-  await d.say("Export, share and sources sit at the top right");
-  await d.click('.rp-i-iconbtn[aria-label="Export"]');
-  await d.wait(1400);
-  await d.click('.rp-i-iconbtn[aria-label="Export"]');
+  await d.click(".rp-b-export");
   await d.wait(300);
-  await d.say("Back to the chat");
-  await d.click(".rp-i-back");
-  await d.wait(900);
+  await d.say("Back to the chat, then convert the report");
+  await d.click(".rp-b-back");
+  await d.wait(1000);
+  const thread = d.el(".rp-b-thread");
+  await d.scroll(thread, thread.scrollHeight, 1200);
+  await d.wait(400);
+  await d.click('.rp-b-thread .rp-b-pill[data-name="PDF"]');
+  await d.wait(1200);
 });
