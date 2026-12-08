@@ -1,12 +1,15 @@
-/* Multi-model Researcher: the Immersive View reading environment carrying the report text and the colour-per-model idea from the multi-model vision.
+/* Multi-model Researcher in the Bebop shell: the Immersive View reading page carrying the report text and the colour-per-model idea from the multi-model vision.
    The sample report is design content, not real Researcher output. No network beyond the local content file, no storage, no clipboard. */
 WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
   const IM = file => `assets/report/im/${file}`;
-  const img = (file, cls, size = 20) => h("img", { src: IM(file), alt: "", class: cls, width: size, height: size, draggable: "false" });
+  const asset = (file, size = 20, cls) => h("img", { src: IM(file), alt: "", class: cls, width: size, height: size, draggable: "false" });
   const NS = "http://www.w3.org/2000/svg";
   const EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
   const DOC_URL = "assets/multimodel/content.json";
   const FIGURE_URL = "assets/multimodel/fab.jpg";
+  const PROVIDERS = { gpt: "Open AI", sonnet: "Anthropic", grok: "xAI" };
+  const KICKERS = ["", "Where tension meets supply", "Building capacity at scale", "The quiet dependency", "What it means for the pipeline"];
+  const CHAT_LIST = ["Lowest performing store", "RFP for new market strategy", "Follow-up tasks for meeting", "FY23 budget summary", "Weather on upcoming trip", "Quick help with excel formula", "Vendor email response"];
 
   /* The sample text carries dashes; the portfolio avoids them, so parentheses, colons and "to" stand in. */
   const clean = text => String(text)
@@ -14,6 +17,7 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
     .replace(/\u2014/g, ": ")
     .replace(/(\d)\s*\u2013\s*(\d)/g, "$1 to $2")
     .replace(/\u2013/g, ", ")
+    .replace(/\u2022/g, "\u00B7")
     .replace(/\s{2,}/g, " ")
     .replace(/\s+([,.;:])/g, "$1");
 
@@ -28,19 +32,34 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
     el.innerHTML = markup;
     return el;
   };
+  const line = d => `<g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
   const GLYPHS = {
-    maximize: '<path fill="currentColor" d="M15.5 4c.28 0 .5.22.5.5v6a.5.5 0 0 1-1 0V5.7L5.7 15h4.8a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5v-6a.5.5 0 0 1 1 0v4.8L14.3 5H9.5a.5.5 0 0 1 0-1z"/>',
+    expand: line('<path d="M12 3.5h4.5V8M16.5 3.5 11 9M8 16.5H3.5V12M3.5 16.5 9 11"/>'),
     more: '<path fill="currentColor" d="M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0m5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0M15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5"/>',
-    chevron: '<path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="m5.5 8 4.5 4.5L14.5 8"/>',
-    check: '<path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="m4.5 10.5 3.5 3.5 7.5-8"/>',
-    swap: '<g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v6M7.5 5.5 10 3l2.5 2.5M10 17v-6M7.5 14.5 10 17l2.5-2.5"/></g>',
-    pages: '<g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h6l3.5 3.5v11a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1z"/><path d="M11 2.8V6.5h3.7M7.5 10h5M7.5 13h5"/></g>',
-    audio: '<g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8v4M7 5.5v9M10.5 3.5v13M14 6.5v7M17 8.5v3"/></g>',
-    infographic: '<g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 14v-3M10 14V7M13 14v-5"/></g>'
+    chevron: line('<path d="m5.5 8 4.5 4.5L14.5 8"/>'),
+    arrowLeft: line('<path d="M16 10H4m0 0 4.5-4.5M4 10l4.5 4.5"/>'),
+    arrowRight: line('<path d="M4 10h12m0 0-4.5-4.5M16 10l-4.5 4.5"/>'),
+    pages: line('<path d="M5.5 2.5h6l3.5 3.5v11a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1z"/><path d="M11 2.8V6.5h3.7M7.5 10h5M7.5 13h5"/>'),
+    word: line('<rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="m6.2 7.6 1.3 5 1.6-4.4 1.6 4.4 1.3-5"/>'),
+    ppt: line('<rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M8.3 14V6.8h2.2a2 2 0 0 1 0 4H8.3"/>'),
+    pdf: line('<path d="M5.5 2.5h6l3.5 3.5v11a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1z"/><path d="M7 14.2c1.2-1.3 2-3 2.3-5 .2 1.7 1.2 3 3 3.6M7 14.2c.9.2 3.4-.2 5.3-1"/>'),
+    infographic: line('<rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 14v-3M10 14V7M13 14v-5"/>'),
+    audio: line('<path d="M4 12v-1.5a6 6 0 0 1 12 0V12M4 12h2v4H5a1 1 0 0 1-1-1zM16 12h-2v4h1a1 1 0 0 0 1-1z"/>'),
+    download: line('<path d="M10 3v10m0 0 3.5-3.5M10 13 6.5 9.5M4 16.5h12"/>'),
+    copilot: line('<rect x="3.5" y="5.5" width="8.5" height="9" rx="3.2" transform="rotate(-18 7.75 10)"/><rect x="8" y="5.5" width="8.5" height="9" rx="3.2" transform="rotate(18 12.25 10)"/>'),
+    newchat: line('<path d="M9 4.5H5.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V11M15.3 3.3a1.200 1.200 0 0 1 1.700 1.700l-6.300 6.300-2.400.7.7-2.400z"/>'),
+    library: line('<path d="M4 4v12M8 4v12M12.3 5.2 15.8 16M11.2 4.1l1.3-.4"/>'),
+    agents: line('<circle cx="10" cy="10" r="7"/><path d="M6.2 13.8C7.600 8.800 11 6.600 13.800 6.200"/>'),
+    folder: line('<path d="M3 6.2a1 1 0 0 1 1-1h3.800L9.400 7H16a1 1 0 0 1 1 1v6.800a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>'),
+    chats: line('<path d="M4 5.500a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H8l-3 2.500v-2.500a1 1 0 0 1-1-1z"/><path d="M15.500 7.500H16a1 1 0 0 1 1 1v4.500a1 1 0 0 1-1 1v2l-2.200-2H11"/>'),
+    grid: '<g fill="currentColor"><circle cx="4.500" cy="4.500" r="1.200"/><circle cx="10" cy="4.500" r="1.200"/><circle cx="15.500" cy="4.500" r="1.200"/><circle cx="4.500" cy="10" r="1.200"/><circle cx="10" cy="10" r="1.200"/><circle cx="15.500" cy="10" r="1.200"/><circle cx="4.500" cy="15.500" r="1.200"/><circle cx="10" cy="15.500" r="1.200"/><circle cx="15.500" cy="15.500" r="1.200"/></g>',
+    wave: line('<path d="M4 8.500v3M7 6v8M10 3.500v13M13 6.500v7M16 8.500v3"/>'),
+    chat: line('<path d="M4.500 4.500h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-3.500 2.500v-2.500h-1a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z"/>'),
+    perspective: '<g fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="10" cy="10" r="7"/></g><path fill="currentColor" d="M10 6.200a3.800 3.800 0 0 1 0 7.600z"/>'
   };
   const glyph = (name, size = 20, cls) => svgEl(GLYPHS[name], size, cls);
 
-  /* Simple marks for the three models: a rosette, a starburst and a slashed circle. */
+  /* Simple marks for the three models: a knot, a starburst and a slashed circle. */
   const MODEL_MARKS = {
     gpt: '<g fill="none" stroke="currentColor" stroke-width="1.3"><rect x="6.6" y="2.4" width="6.8" height="15.2" rx="3.4"/><rect x="6.6" y="2.4" width="6.8" height="15.2" rx="3.4" transform="rotate(60 10 10)"/><rect x="6.6" y="2.4" width="6.8" height="15.2" rx="3.4" transform="rotate(120 10 10)"/></g>',
     sonnet: `<g stroke="currentColor" stroke-width="1.5" stroke-linecap="round">${Array.from({ length: 12 }, (_, i) => `<path d="M10 3.4v3.6" transform="rotate(${i * 30} 10 10)"/>`).join("")}</g>`,
@@ -76,6 +95,7 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
     }
     return d;
   };
+
   const AREA_TOPS = [
     [134.68, 139.52, 141.94, 146.78, 151.62, 156.46, 161.3],
     [91.12, 95.96, 100.8, 105.64, 112.9, 117.74, 125],
@@ -121,10 +141,10 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
 
   /* ---------- Stage scaffolding ---------- */
   const live = h("p", { class: "rp-status", role: "status", "aria-live": "polite" });
-  const canvasI = scene(stage, { width: 1912, height: 1032, crop: { x: 620, y: 0, w: 800, h: 1032 } });
-  canvasI.classList.add("rp-scene", "rp-i-app", "mm-app");
+  const canvas = scene(stage, { width: 1912, height: 1032, crop: { x: 630, y: 0, w: 880, h: 1032 } });
+  canvas.classList.add("rp-scene", "mm-app");
   stage.append(live);
-  const scaleOf = () => (canvasI.getBoundingClientRect().width / 1912) || 1;
+  const scaleOf = () => (canvas.getBoundingClientRect().width / 1912) || 1;
 
   let phase = "ready";
   let app = null;
@@ -139,21 +159,28 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
     stage.addEventListener("wp-teardown", () => { timers.forEach(clearTimeout); timers.clear(); });
     let opened = false;
     let focus = null;
+    let origin = null;
 
-    /* ---- Markup shared by the document and the card preview ---- */
+    const titleNodes = () => {
+      const words = data.title.split(" ");
+      return [`${words.slice(0, -2).join(" ")} `, h("em", { text: words.slice(-2).join(" ") })];
+    };
     const authoredLabel = () => {
       const [before, count, after] = data.authored.label.split(/(\d+ models)/);
       return [before, h("b", { text: count }), after];
     };
 
-    const modelLabelText = block => {
-      const m = MODELS[block.model];
-      const r = block.reviewedBy && MODELS[block.reviewedBy];
-      return r ? `${m.name} \u00B7 reviewed by ${r.name}` : m.name;
-    };
-
     const focusables = [];
     const blocks = [];
+    const tocSources = [];
+    let sectionIndex = -1;
+    let subCount = 0;
+
+    const setFocusFromUi = key => applyFocus(focus === key ? null : key);
+    const bindFocus = (el, key) => {
+      focusables.push({ el, key });
+      el.addEventListener("click", () => setFocusFromUi(key));
+    };
 
     const labelButton = block => {
       const m = MODELS[block.model];
@@ -162,8 +189,7 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
         h("i", { class: "mm-dot", "aria-hidden": "true" }),
         h("span", { text: m.name }),
         r ? h("span", { class: "mm-rev" }, "\u00B7 reviewed by ", h("i", { class: "mm-dot", "data-model": r.key, "aria-hidden": "true" }), r.name) : null);
-      focusables.push({ el: button, key: block.model });
-      button.addEventListener("click", () => setFocus(block.model));
+      bindFocus(button, block.model);
       return button;
     };
 
@@ -177,14 +203,22 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
       const m = MODELS[block.model];
       const button = h("button", { class: `mm-gen ${cls}`, type: "button", "aria-pressed": "false", title: `Focus ${m.name}`, "data-model": block.model },
         h("i", { class: "mm-dot", "aria-hidden": "true" }), `Generated by ${m.name}`);
-      focusables.push({ el: button, key: block.model });
-      button.addEventListener("click", () => setFocus(block.model));
+      bindFocus(button, block.model);
       return button;
     };
 
     let chartCount = 0;
     const renderBlock = block => {
-      if (block.t === "h2") return h("h2", { class: "mm-h2", text: clean(block.text) });
+      if (block.t === "h2") {
+        sectionIndex += 1;
+        const heading = h("h2", { class: "mm-h2", id: `mm-s${sectionIndex}`, text: clean(block.text) });
+        tocSources.push({ el: heading, text: clean(block.text), sub: false, section: sectionIndex });
+        if (sectionIndex === 0) return heading;
+        return [
+          h("div", { class: "mm-divider" }, h("span", { class: "mm-num", text: String(sectionIndex) }), h("span", { class: "mm-divider-line" }), h("span", { class: "mm-kicker", text: KICKERS[sectionIndex] || "" })),
+          heading
+        ];
+      }
       if (block.t === "p") {
         const el = h("div", { class: "mm-block", "data-model": block.model },
           h("p", { class: "mm-p", text: clean(block.text) }),
@@ -193,41 +227,56 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
         return el;
       }
       if (block.t === "image") {
-        const el = h("figure", { class: "mm-block mm-figure", "data-model": block.model },
+        const el = h("figure", { class: "mm-block mm-figure", id: `mm-f${++subCount}`, "data-model": block.model },
           h("div", { class: "mm-figure-img" }, h("img", { src: FIGURE_URL, alt: "Advanced wafer fabrication in a semiconductor cleanroom", draggable: "false", width: 1400, height: 933 }), pill(block, "mm-gen--over")),
           h("figcaption", { class: "mm-caption", text: clean(block.caption) }));
         register(el, block);
+        tocSources.push({ el, text: "Cleanroom figure", sub: true, section: sectionIndex });
         return el;
       }
       const uid = `mm-c${++chartCount}`;
+      const title = clean(block.title);
       const body = h("div", { class: "mm-chart-svg" });
-      body.innerHTML = block.kind === "bars" ? barChartMarkup({ ...block, title: clean(block.title) }, uid) : areaChartMarkup({ ...block, title: clean(block.title) }, uid);
+      body.innerHTML = block.kind === "bars" ? barChartMarkup({ ...block, title }, uid) : areaChartMarkup({ ...block, title }, uid);
       const legend = block.kind === "bars" ? null : h("ul", { class: "mm-legend", "aria-label": "Series" }, ...block.series.map((name, i) => h("li", {}, h("i", { style: { background: AREA_COLOURS[i] }, "aria-hidden": "true" }), name)));
-      const el = h("figure", { class: "mm-block mm-chart", "data-model": block.model },
-        h("div", { class: "mm-chart-head" }, h("p", { class: "mm-chart-title", text: clean(block.title) }), pill(block, "mm-gen--inline")),
+      const el = h("figure", { class: "mm-block mm-chart", id: `mm-f${++subCount}`, "data-model": block.model },
+        h("div", { class: "mm-chart-head" }, h("p", { class: "mm-chart-title", text: title }), pill(block, "mm-gen--inline")),
         body, legend,
         h("figcaption", { class: "mm-caption", text: clean(block.caption) }));
       register(el, block);
+      tocSources.push({ el, text: title.split(",")[0], sub: true, section: sectionIndex });
       return el;
     };
 
-    const setFocus = key => {
-      focus = key === focus ? null : key;
-      reportDoc.classList.toggle("is-focusing", Boolean(focus));
-      for (const b of blocks) b.el.classList.toggle("is-dim", Boolean(focus) && b.model !== focus);
-      for (const f of focusables) f.el.setAttribute("aria-pressed", String(f.key === focus));
-      for (const row of modelRows) row.el.classList.toggle("is-focus", row.key === focus);
-      focusPill.hidden = !focus;
-      focusText.textContent = focus ? `Showing ${MODELS[focus].name} only.` : "";
-      live.textContent = focus ? `Showing ${MODELS[focus].name} only` : "Showing all models";
+    /* ---- Convert to: pill row used at the end of the chat reply and at the end of the report ---- */
+    const CONVERT = [["Pages", "pages"], ["Word", "word"], ["PowerPoint", "ppt"], ["PDF", "pdf"], ["Infographic", "infographic"], ["Audio Overview", "audio"]];
+    const convertRow = () => {
+      const notYet = name => { toast(stage, "Not part of this prototype"); live.textContent = `${name}: Not part of this prototype`; };
+      const scroller = h("div", { class: "mm-convert-scroll" }, ...CONVERT.map(([name, icon]) => {
+        const button = h("button", { class: "mm-pill", type: "button", "data-name": name }, glyph(icon, 20), name);
+        button.addEventListener("click", () => notYet(name));
+        return button;
+      }));
+      const step = dir => h("button", { class: "mm-step", type: "button", "aria-label": dir < 0 ? "Scroll formats left" : "Scroll formats right" }, glyph(dir < 0 ? "arrowLeft" : "arrowRight", 18));
+      const left = step(-1);
+      const right = step(1);
+      const sync = () => {
+        left.classList.toggle("is-off", scroller.scrollLeft <= 2);
+        right.classList.toggle("is-off", scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 2);
+      };
+      left.addEventListener("click", () => scroller.scrollBy({ left: -240, behavior: reducedMotion() ? "auto" : "smooth" }));
+      right.addEventListener("click", () => scroller.scrollBy({ left: 240, behavior: reducedMotion() ? "auto" : "smooth" }));
+      scroller.addEventListener("scroll", sync, { passive: true });
+      later(sync, 60);
+      later(sync, 600);
+      return h("section", { class: "mm-convert", "aria-label": "Convert to" }, h("h3", { class: "mm-convert-title", text: "Convert to" }), h("div", { class: "mm-convert-row" }, left, scroller, right));
     };
 
-    /* ---- Header: title, authorship summary and the expandable model list ---- */
+    /* ---- Document header: title, authorship summary and the expandable model list ---- */
     const modelRows = [];
     const chips = h("span", { class: "mm-chips" }, ...data.models.map(m => {
       const chip = h("button", { class: "mm-chip", type: "button", "aria-pressed": "false", "aria-label": `${m.name}, ${m.share}%. Focus this model`, title: m.name, "data-model": m.key }, mark(m.key, 16));
-      focusables.push({ el: chip, key: m.key });
-      chip.addEventListener("click", () => setFocus(m.key));
+      bindFocus(chip, m.key);
       return chip;
     }));
     const expandId = "mm-expand";
@@ -240,9 +289,8 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
         h("span", { class: "mm-model-top" }, h("span", { class: "mm-model-mark" }, mark(m.key, 18)), h("span", { class: "mm-model-name", text: m.name }), h("span", { class: "mm-model-role", text: m.role }), h("span", { class: "mm-model-share", text: `${m.share}%` })),
         h("span", { class: "mm-model-line", "aria-hidden": "true" }, h("span", { style: { width: `${m.share}%` } })),
         h("span", { class: "mm-model-note", text: m.note }));
-      focusables.push({ el: row, key: m.key });
+      bindFocus(row, m.key);
       modelRows.push({ el: row, key: m.key });
-      row.addEventListener("click", () => setFocus(m.key));
       return row;
     });
     const expandInner = h("div", { class: "mm-expand-inner" },
@@ -250,116 +298,100 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
       h("div", { class: "mm-models" }, ...rowsEl));
     const expand = h("div", { class: "mm-expand", id: expandId }, expandInner);
     expandInner.inert = true;
-    const setExpanded = open => {
-      toggle.setAttribute("aria-expanded", String(open));
-      expand.classList.toggle("is-open", open);
-      expandInner.inert = !open;
-      live.textContent = open ? "Model details expanded" : "Model details collapsed";
+    const setExpanded = on => {
+      toggle.setAttribute("aria-expanded", String(on));
+      expand.classList.toggle("is-open", on);
+      expandInner.inert = !on;
+      live.textContent = on ? "Model details expanded" : "Model details collapsed";
     };
     toggle.addEventListener("click", () => setExpanded(toggle.getAttribute("aria-expanded") !== "true"));
 
     const head = h("header", { class: "mm-head" },
-      h("h1", { class: "mm-title", text: data.title }),
+      h("p", { class: "mm-eyebrow", text: "Researcher report" }),
+      h("h1", { class: "mm-title" }, ...titleNodes()),
       h("p", { class: "mm-subtitle", text: data.subtitle }),
       h("div", { class: "mm-authored" }, h("div", { class: "mm-auth-row" }, chips, toggle), bar, expand));
 
-    const createLabels = { Word: img("word.svg", "", 20), PowerPoint: img("powerpoint.svg", "", 20), PDF: img("pdf.svg", "", 20), Pages: glyph("pages"), "Audio Overview": glyph("audio"), Infographic: glyph("infographic") };
-    const create = h("section", { class: "mm-create", "aria-label": "Create new" },
-      h("h2", { class: "mm-create-title", text: "Create new" }),
-      h("div", { class: "mm-create-row" }, ...data.createNew.map(name => {
-        const button = h("button", { class: "mm-create-btn", type: "button" }, createLabels[name], name);
-        button.addEventListener("click", () => { toast(stage, "Not part of this prototype"); live.textContent = `${name}: Not part of this prototype`; });
-        return button;
-      })));
+    const docEnd = convertRow();
+    docEnd.classList.add("mm-convert--doc");
+    const reportDoc = h("article", { class: "mm-doc", "aria-label": data.title }, head, h("hr", { class: "mm-rule" }), ...data.blocks.map(renderBlock), docEnd);
 
-    const reportDoc = h("article", { class: "mm-doc", "aria-label": data.title }, head, ...data.blocks.map(renderBlock), create);
+    /* ---- Navigation: wide list in the chat, icon rail while reading ---- */
+    const navRow = (t, rt, cls, icon, text, extra) => h("span", { class: `mm-nav-row ${cls || ""}`, style: `--t: ${t}px; --rt: ${rt ?? t}px` }, icon, text ? h("span", { class: "mm-nav-label", text }) : null, extra);
+    const navItems = [
+      navRow(12, 12, "mm-nav-mark", glyph("copilot", 24), null, h("span", { class: "mm-nav-grid" }, glyph("grid", 20))),
+      navRow(49, 58, "", glyph("newchat", 20), "New Chat"),
+      navRow(83, 94, "", asset("nav-search.svg", 20), "Search"),
+      navRow(117, 117, "mm-wide", glyph("library", 20), "Library"),
+      navRow(151, 130, "", glyph("agents", 20), "Agents"),
+      navRow(188, 188, "mm-wide mm-nav-sub", asset("planet-outline.svg", 20), "Researcher"),
+      navRow(228, 228, "mm-wide", glyph("folder", 20), "Projects"),
+      navRow(268, 268, "mm-wide", glyph("chats", 20), "Chats"),
+      ...CHAT_LIST.map((text, i) => navRow(310 + i * 38, 310 + i * 38, "mm-wide mm-nav-chat", null, text))
+    ];
+    const nav = h("div", { class: "mm-nav", "aria-hidden": "true" }, ...navItems,
+      h("span", { class: "mm-nav-user" }, asset("nav-avatar.png", 28, "mm-avatar"), h("span", { class: "mm-nav-who" }, h("b", { text: "Andi Lane" }), "Premium")));
 
-    /* ---- Card preview: a static, scaled-down first page of the same report ---- */
-    const previewParagraphs = data.blocks.filter(b => b.t === "p").slice(0, 2);
-    const previewDoc = h("div", { class: "mm-doc mm-doc--preview", "aria-hidden": "true" },
-      h("div", { class: "mm-title", text: data.title }),
-      h("div", { class: "mm-subtitle", text: data.subtitle }),
-      h("div", { class: "mm-authored" },
-        h("div", { class: "mm-auth-row" }, h("span", { class: "mm-chips" }, ...data.models.map(m => h("span", { class: "mm-chip", "data-model": m.key }, mark(m.key, 16)))), h("span", { class: "mm-toggle" }, h("span", { class: "mm-toggle-text" }, ...authoredLabel()), glyph("chevron", 20, "mm-chev"))),
-        h("div", { class: "mm-bar" }, ...data.models.map(m => h("span", { "data-model": m.key, style: { flexGrow: String(m.share) } })))),
-      h("div", { class: "mm-h2", text: clean(data.blocks[0].text) }),
-      ...previewParagraphs.map(b => h("div", { class: "mm-p mm-p--preview", text: clean(b.text) })));
+    /* ---- Chat ---- */
+    const chatHead = h("div", { class: "mm-chat-head", "aria-hidden": "true" },
+      h("span", { class: "mm-chat-title" }, asset("planet-outline.svg", 20), h("b", { text: data.chatTitle }), h("span", { class: "mm-auto" }, "Auto", glyph("chevron", 14))),
+      h("span", { class: "mm-float mm-chat-actions" }, asset("shield-check.svg", 20), glyph("chat", 20), glyph("more", 20)));
 
-    /* ---- Navigation, chat header, footer and composer: visual only, as in Immersive View ---- */
-    const row = (top, cls, ...kids) => h("span", { class: `rp-i-nav-row ${cls || ""}`, style: { top: `${top - 16}px` } }, ...kids);
-    const label = text => h("span", { class: "rp-i-nav-label", text });
-    const agent = (top, file, text, selected) => row(top, `rp-i-nav-agent${selected ? " is-selected" : ""}`, img(file, "rp-i-nav-ico"), label(text));
-    const nav = h("div", { class: "rp-i-nav", "aria-hidden": "true" },
-      row(30, "rp-i-nav-head", img("nav-m365.svg", "rp-i-nav-ico"), h("span", { class: "rp-i-nav-label rp-i-strong", text: "Microsoft 365" }), img("nav-sidebar.svg", "rp-i-nav-side")),
-      row(78, "", img("nav-search.svg", "rp-i-nav-ico"), label("Search")),
-      row(118, "", img("nav-chat.svg", "rp-i-nav-ico"), label("Chat")),
-      row(158, "rp-i-nav-group", h("span", { class: "rp-i-nav-label rp-i-strong", text: "Agents" }), img("nav-chevron.svg", "rp-i-nav-chev is-up", 20)),
-      h("span", { class: "rp-i-nav-accent" }),
-      agent(196, "nav-researcher.svg", "Researcher", true),
-      row(234, "rp-i-nav-link", label("All agents")),
-      row(272, "rp-i-nav-link", label("Create agents")),
-      row(316, "rp-i-nav-group", h("span", { class: "rp-i-nav-label rp-i-strong", text: "Chats" }), img("nav-chevron.svg", "rp-i-nav-chev", 20)),
-      row(356, "rp-i-nav-group", h("span", { class: "rp-i-nav-label rp-i-strong", text: "Pages" }), img("nav-chevron.svg", "rp-i-nav-chev", 20)),
-      row(412, "", img("nav-notebooks.svg", "rp-i-nav-ico"), label("Notebooks")),
-      row(452, "", img("nav-create.svg", "rp-i-nav-ico"), label("Create")),
-      row(492, "", img("nav-apps.svg", "rp-i-nav-ico"), label("Apps")),
-      row(1002, "rp-i-nav-user", h("span", { class: "rp-i-nav-avatar" }, img("nav-avatar.png", "", 24), img("nav-presence.svg", "rp-i-nav-presence", 8)), label("Erika Fuller"), img("nav-more.svg", "rp-i-nav-side")));
+    const tip = h("span", { class: "mm-tip", text: "Expand view" });
+    const card = h("button", { class: "mm-card", type: "button", "aria-label": `Expand view: ${data.title}` },
+      h("span", { class: "mm-card-page", "aria-hidden": "true" },
+        h("span", { class: "mm-pv-title" }, ...titleNodes()),
+        h("span", { class: "mm-pv-rule" }),
+        h("span", { class: "mm-pv-h", text: clean(data.blocks[0].text) }),
+        h("span", { class: "mm-pv-p", text: clean(data.blocks.find(b => b.t === "p").text) })),
+      h("span", { class: "mm-card-tools", "aria-hidden": "true" }, h("span", { class: "mm-tool" }, glyph("expand", 20), tip), h("span", { class: "mm-tool" }, glyph("more", 20))),
+      h("span", { class: "mm-card-chip", "aria-hidden": "true" }, asset("planet.svg", 24), "Researcher report"));
+    card.addEventListener("pointerenter", () => card.classList.add("is-hover"));
+    card.addEventListener("pointerleave", () => card.classList.remove("is-hover"));
 
-    const crumb = h("span", { class: "rp-i-crumb" },
-      h("span", { class: "rp-i-crumb-btn is-strong" }, img("planet.svg", "", 20), "Researcher"),
-      img("chevron-right-12.svg", "rp-i-crumb-sep", 12),
-      h("span", { class: "rp-i-crumb-btn" }, data.chatTitle));
-    const mainHeader = h("div", { class: "rp-i-main-head", "aria-hidden": "true" }, crumb,
-      h("span", { class: "rp-i-main-actions" },
-        h("span", { class: "rp-i-compose" }, img("compose.svg", "", 20)),
-        h("span", { class: "rp-i-plain-btn" }, img("shield-task.svg", "", 20)),
-        h("span", { class: "rp-i-plain-btn" }, img("more.svg", "", 20))));
+    const subcards = h("div", { class: "mm-subcards" }, ...data.models.map(m => {
+      const sub = h("button", { class: "mm-subcard", type: "button", "data-model": m.key, "aria-label": `Open the ${m.name} report` },
+        h("span", { class: "mm-sub-eyebrow", text: m.name }),
+        h("span", { class: "mm-sub-title", text: `${m.role} view` }),
+        h("span", { class: "mm-sub-note", text: m.note }),
+        h("span", { class: "mm-sub-badge", "aria-hidden": "true" }, mark(m.key, 18)));
+      sub.addEventListener("click", () => open(sub, m.key));
+      return sub;
+    }));
 
-    /* ---- Chat: prompt, progress card and the report card ---- */
-    const tip = text => h("span", { class: "rp-i-tip", text });
-    const card = h("button", { class: "rp-i-card", type: "button", "aria-label": `Open report: ${data.title}` },
-      h("span", { class: "rp-i-card-actions", "aria-hidden": "true" },
-        h("span", { class: "rp-i-card-btn" }, glyph("maximize", 20), tip("Expand")),
-        h("span", { class: "rp-i-card-btn" }, glyph("more", 20), tip("More actions"))),
-      h("span", { class: "rp-i-card-preview", "aria-hidden": "true" }, h("span", { class: "rp-i-card-scaler" }, previewDoc)));
-
-    const progress = h("div", { class: "mm-progress", role: "group", "aria-label": data.progress.title },
-      h("span", { class: "mm-progress-check", "aria-hidden": "true" }, glyph("check", 22)),
-      h("span", { class: "mm-progress-text" }, h("span", { class: "mm-progress-title", text: data.progress.title }), h("span", { class: "mm-progress-meta", text: data.progress.meta })),
-      h("span", { class: "mm-progress-swap", "aria-hidden": "true" }, glyph("swap", 20)));
+    const reasoning = clean(`${data.progress.title} \u00B7 ${data.progress.meta}`);
+    const footer = h("div", { class: "mm-reply-foot", "aria-hidden": "true" },
+      h("span", { class: "mm-foot-btns" }, ...["copy.svg", "like.svg", "dislike.svg", "more.svg"].map(file => h("span", { class: "mm-foot-btn" }, asset(file, 20)))),
+      h("span", { class: "mm-foot-div" }),
+      h("span", { class: "mm-sources" }, h("span", { class: "mm-sources-stack" }, asset("src-avatar.png", 22, "mm-src-avatar"), h("span", { class: "mm-src-chip" }, asset("src-word.svg", 14)), h("span", { class: "mm-src-chip" }, asset("src-excel.svg", 14))), "Sources"));
 
     const working = h("p", { class: "mm-working", role: "status" },
       h("span", { class: "mm-dots", "aria-hidden": "true" }, ...data.models.map(m => h("i", { "data-model": m.key }))),
       "Synthesizing research with three models");
 
-    const footer = h("div", { class: "rp-i-msg-footer", "aria-hidden": "true" },
-      h("span", { class: "rp-i-foot-btns" }, ...["copy.svg", "like.svg", "dislike.svg", "refresh.svg", "more.svg"].map(file => h("span", { class: "rp-i-foot-btn" }, img(file, "", 20)))),
-      h("span", { class: "rp-i-foot-div" }),
-      h("span", { class: "rp-i-sources" },
-        h("span", { class: "rp-i-sources-stack" }, img("src-avatar.png", "rp-i-src-avatar", 20), h("span", { class: "rp-i-src-chip" }, img("src-word.svg", "", 16)), h("span", { class: "rp-i-src-chip" }, img("src-excel.svg", "", 16))),
-        "Sources"));
+    const reply = h("div", { class: "mm-reply" },
+      h("p", { class: "mm-intro", text: "Here is the completed report, written with three models. Each model's own report sits below it." }),
+      h("p", { class: "mm-reasoning", text: reasoning }),
+      card, subcards, convertRow(), footer);
 
-    const thread = h("div", { class: "rp-i-thread mm-thread", role: "log", "aria-label": "Chat" },
-      h("p", { class: "mm-today", text: "Today" }),
-      h("div", { class: "mm-user" }, h("p", { class: "mm-user-bubble", text: data.prompt })),
-      h("p", { class: "mm-agent" }, h("span", { "aria-hidden": "true" }, img("planet-outline.svg", "", 20)), "Researcher"),
-      working, progress, card, footer);
+    const thread = h("div", { class: "mm-thread", role: "log", "aria-label": "Chat", tabindex: "0" },
+      h("div", { class: "mm-col" }, h("div", { class: "mm-user" }, h("p", { class: "mm-user-bubble", text: data.prompt })), working, reply));
     const setDraft = on => {
       thread.classList.toggle("is-drafting", on);
-      if (on) { later(() => { if (thread.classList.contains("is-drafting")) { phase = "ready"; setDraft(false); } }, 7000); }
+      if (on) later(() => { if (thread.classList.contains("is-drafting")) { phase = "ready"; setDraft(false); } }, 7000);
     };
 
-    const composer = h("div", { class: "rp-i-composer", "aria-hidden": "true" },
-      h("div", { class: "rp-i-input" },
-        h("div", { class: "rp-i-input-inner" },
-          h("div", { class: "rp-i-input-text" }, h("span", { class: "mm-placeholder", text: "Message Researcher" })),
-          h("div", { class: "rp-i-input-controls" }, h("span", { class: "rp-i-input-btn" }, img("add.svg", "", 24)), h("span", { class: "rp-i-spacer" }), h("span", { class: "rp-i-input-btn" }, img("pen-sparkle.svg", "", 24)), h("span", { class: "rp-i-input-btn" }, img("mic.svg", "", 24)), h("span", { class: "rp-i-send" }, img("arrow-right.svg", "", 24))))),
-      h("p", { class: "rp-i-disclaimer", text: "AI-generated content may be incorrect" }));
+    const composer = h("div", { class: "mm-composer", "aria-hidden": "true" },
+      h("div", { class: "mm-compose-row" },
+        asset("add.svg", 24, "mm-plus"),
+        h("span", { class: "mm-input" }, h("span", { class: "mm-placeholder", text: "Message Researcher" }), asset("mic.svg", 20)),
+        h("span", { class: "mm-wave" }, glyph("wave", 20))),
+      h("p", { class: "mm-disclaimer", text: "AI-generated content may be incorrect" }));
 
-    const chat = h("div", { class: "rp-i-chat mm-chat" }, mainHeader, thread, composer);
+    const chat = h("div", { class: "mm-chat" }, chatHead, thread, composer);
 
-    /* ---- Reading panel ---- */
-    const statusChip = h("p", { class: "rp-i-chip-status", role: "status", "aria-live": "polite", hidden: true });
+    /* ---- Reading page: floating header pills, contents card and the report ---- */
+    const statusChip = h("p", { class: "mm-status", role: "status", "aria-live": "polite", hidden: true });
     const showStatus = text => {
       statusChip.textContent = text;
       statusChip.hidden = false;
@@ -367,47 +399,45 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
       later(() => { statusChip.hidden = true; }, 4200);
     };
 
-    const back = h("button", { class: "rp-i-back", type: "button", "aria-label": "Back to chat" }, img("arrow-left.svg", "", 20));
-    const shield = h("span", { class: "rp-i-iconbtn rp-i-static", role: "img", "aria-label": "Protected content" }, img("shield-check.svg", "", 20));
-    const shareBtn = h("button", { class: "rp-i-iconbtn", type: "button", "aria-label": "Share" }, img("share.svg", "", 20));
-    const exportBtn = h("button", { class: "rp-i-iconbtn", type: "button", "aria-haspopup": "menu", "aria-expanded": "false", "aria-label": "Export" }, img("arrow-export.svg", "", 20));
-    const moreBtn = h("button", { class: "rp-i-iconbtn", type: "button", "aria-label": "More actions" }, img("more.svg", "", 20));
-    const sourcesBtn = h("button", { class: "rp-i-sources-btn", type: "button" }, "Sources");
-    const menuStatus = h("p", { class: "rp-i-menu-status", role: "status", "aria-live": "polite" });
-    const EXPORTS = [
-      { key: "word", label: "Word", file: "word.svg" },
-      { key: "pdf", label: "PDF", file: "pdf.svg" },
-      { key: "pptx", label: "Powerpoint", file: "powerpoint.svg" },
-      { key: "html", label: "Download HTML", file: "arrow-export.svg" }
-    ];
-    const menuItems = EXPORTS.map(item => h("button", { class: "rp-i-menu-item", type: "button", role: "menuitem", tabindex: "-1", "data-key": item.key }, img(item.file, "", 20), h("span", { text: item.label })));
-    const menu = h("div", { class: "rp-i-menu", role: "menu", "aria-label": "Export", hidden: true }, ...menuItems, menuStatus);
+    const iconBtn = (cls, label, ...kids) => h("button", { class: `mm-icon ${cls}`, type: "button", "aria-label": label }, ...kids);
+    const back = iconBtn("mm-back", "Back to chat", glyph("arrowLeft", 20));
 
-    const header = h("div", { class: "rp-i-header" },
-      h("div", { class: "rp-i-header-left" }, back, h("span", { class: "rp-i-header-icon", "aria-hidden": "true" }, img("planet-outline.svg", "", 20)), h("h2", { class: "rp-i-header-title mm-header-title", text: data.title })),
-      h("div", { class: "rp-i-header-actions" }, shield, shareBtn, h("div", { class: "rp-i-export-wrap" }, exportBtn, menu), moreBtn, sourcesBtn));
+    const perspIcon = h("span", { class: "mm-persp-icon" }, glyph("perspective", 18));
+    const perspText = h("span", { class: "mm-persp-text", text: "Report perspectives" });
+    const perspBtn = h("button", { class: "mm-persp", type: "button", "aria-haspopup": "menu", "aria-expanded": "false" }, perspIcon, perspText, glyph("chevron", 16, "mm-persp-chev"));
+    const menuItem = (key, name, sub, icon) => h("button", { class: "mm-menu-item", type: "button", role: "menuitemradio", "aria-checked": "false", tabindex: "-1", "data-key": key || "all" },
+      h("span", { class: "mm-menu-ico", "data-model": key || null }, icon), h("span", { class: "mm-menu-text" }, h("span", { class: "mm-menu-name", text: name }), h("span", { class: "mm-menu-sub", text: sub })));
+    const modelItems = [menuItem(null, "Report perspective", "Summary and consolidated report", glyph("perspective", 18)), ...data.models.map(m => menuItem(m.key, m.name, PROVIDERS[m.key], mark(m.key, 18)))];
+    modelItems[0].setAttribute("aria-checked", "true");
+    const modelMenu = h("div", { class: "mm-menu mm-menu--models", role: "menu", "aria-label": "Models", hidden: true }, h("p", { class: "mm-menu-head", text: "Models" }), ...modelItems);
 
-    const scroll = h("div", { class: "rp-i-scroll", tabindex: "0", role: "region", "aria-label": "Report" });
-    const reportCol = h("div", { class: "rp-i-report" }, reportDoc);
+    const hdrLeft = h("div", { class: "mm-float mm-hdr-left" }, back, asset("planet-outline.svg", 20, "mm-hdr-glyph"), h("h2", { class: "mm-hdr-title", text: data.title }), h("div", { class: "mm-menu-wrap" }, perspBtn, modelMenu));
+
+    const exportBtn = iconBtn("mm-export", "Export", asset("arrow-export.svg", 20));
+    exportBtn.setAttribute("aria-haspopup", "menu");
+    exportBtn.setAttribute("aria-expanded", "false");
+    const menuStatus = h("p", { class: "mm-menu-status", role: "status", "aria-live": "polite" });
+    const EXPORTS = [["word", "Word", "word"], ["pdf", "PDF", "pdf"], ["pptx", "Powerpoint", "ppt"], ["html", "Download HTML", "download"]];
+    const exportItems = EXPORTS.map(([key, name, icon]) => h("button", { class: "mm-menu-item mm-menu-item--plain", type: "button", role: "menuitem", tabindex: "-1", "data-key": key }, h("span", { class: "mm-menu-ico" }, glyph(icon, 20)), h("span", { class: "mm-menu-name", text: name })));
+    const exportMenu = h("div", { class: "mm-menu mm-menu--export", role: "menu", "aria-label": "Export", hidden: true }, ...exportItems, menuStatus);
+    const sourcesBtn = h("button", { class: "mm-sources-btn", type: "button" }, "Sources");
+    const shield = h("span", { class: "mm-icon mm-static", role: "img", "aria-label": "Protected content" }, asset("shield-check.svg", 20));
+    const hdrRight = h("div", { class: "mm-float mm-hdr-right" }, shield, h("div", { class: "mm-menu-wrap" }, exportBtn, exportMenu), sourcesBtn);
+
+    const scroll = h("div", { class: "mm-scroll", tabindex: "0", role: "region", "aria-label": "Report" }, h("div", { class: "mm-page" }, reportDoc));
 
     const focusText = h("span", { class: "mm-focus-text", role: "status" });
     const showAll = h("button", { class: "mm-focus-clear", type: "button" }, "Show all");
     const focusPill = h("div", { class: "mm-focus-pill", hidden: true }, focusText, showAll);
-    showAll.addEventListener("click", () => setFocus(focus));
+    showAll.addEventListener("click", () => applyFocus(null));
 
-    /* ---- Table of contents from the report's own headings ---- */
-    const headings = [...reportDoc.querySelectorAll(".mm-h2")];
-    const entries = headings.map((el, i) => {
-      el.id = `mm-h${i}`;
-      return { id: el.id, el, text: el.textContent.replace(/\s+/g, " ").trim() };
-    });
-    const tocHead = h("button", { class: "rp-i-toc-head", type: "button", "aria-expanded": "true", "aria-label": "Collapse table of contents" }, img("text-bullet-list.svg", "rp-i-toc-ico", 20), h("span", { class: "rp-i-toc-head-text", text: "Table of Contents" }));
-    const stripe = h("span", { class: "rp-i-toc-progress", "aria-hidden": "true" });
-    const tocList = h("ul", { class: "rp-i-toc-list" }, stripe);
+    /* ---- Contents card built from the report's own headings and figures ---- */
+    const entries = tocSources.map((s, i) => ({ ...s, id: s.el.id || `mm-t${i}` }));
+    const tocList = h("ul", { class: "mm-toc-list" });
     const linkEls = new Map();
     const jump = entry => {
       const s = scaleOf();
-      const top = scroll.scrollTop + (entry.el.getBoundingClientRect().top - scroll.getBoundingClientRect().top) / s - 24;
+      const top = scroll.scrollTop + (entry.el.getBoundingClientRect().top - scroll.getBoundingClientRect().top) / s - 150;
       scroll.scrollTo({ top: Math.max(0, top), behavior: reducedMotion() ? "auto" : "smooth" });
     };
     let activeId = null;
@@ -420,85 +450,100 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
       }
     };
     entries.forEach(entry => {
-      const link = h("button", { class: "rp-i-toc-link", type: "button", title: entry.text }, h("span", { class: "rp-i-toc-link-text", text: entry.text }));
+      const link = h("button", { class: "mm-toc-link", type: "button", title: entry.text, "data-section": entry.sub ? null : String(entry.section) }, entry.text);
       link.addEventListener("click", () => { setActive(entry.id); jump(entry); });
       linkEls.set(entry.id, link);
-      tocList.append(h("li", { class: "rp-i-toc-item rp-i-toc-l2" }, link));
+      tocList.append(h("li", { class: `mm-toc-item${entry.sub ? " is-sub" : ""}` }, link));
     });
-    const toc = h("nav", { class: "rp-i-toc", "aria-label": "Table of contents" }, tocHead, tocList);
-    tocHead.addEventListener("click", () => {
-      const collapsed = !toc.classList.contains("is-collapsed");
-      toc.classList.toggle("is-collapsed", collapsed);
-      tocHead.setAttribute("aria-expanded", String(!collapsed));
-      tocHead.setAttribute("aria-label", collapsed ? "Expand table of contents" : "Collapse table of contents");
-      tocHead.querySelector(".rp-i-toc-head-text").hidden = collapsed;
-      for (const [id, link] of linkEls) {
-        const entry = entries.find(e => e.id === id);
-        if (collapsed) link.setAttribute("aria-label", `Jump to ${entry.text}`); else link.removeAttribute("aria-label");
-      }
-      live.textContent = collapsed ? "Table of contents collapsed" : "Table of contents expanded";
+    const tocId = "mm-toc";
+    const toc = h("nav", { class: "mm-toc", id: tocId, "aria-label": "Table of contents" }, tocList);
+    const tocToggle = h("button", { class: "mm-toc-toggle", type: "button", "aria-expanded": "true", "aria-controls": tocId, "aria-label": "Hide table of contents" }, asset("text-bullet-list.svg", 20));
+    tocToggle.addEventListener("click", () => {
+      const on = toc.classList.contains("is-hidden");
+      toc.classList.toggle("is-hidden", !on);
+      toc.inert = !on;
+      tocToggle.setAttribute("aria-expanded", String(on));
+      tocToggle.setAttribute("aria-label", on ? "Hide table of contents" : "Show table of contents");
+      live.textContent = on ? "Table of contents shown" : "Table of contents hidden";
     });
 
     const updateToc = () => {
       if (panel.hidden || !entries.length) return;
       const s = scaleOf();
-      const threshold = scroll.getBoundingClientRect().top + 80 * s;
-      const tops = entries.map(e => e.el.getBoundingClientRect().top);
+      const threshold = scroll.getBoundingClientRect().top + 170 * s;
       let activeIdx = -1;
-      for (let i = 0; i < tops.length; i++) {
-        if (tops[i] <= threshold) activeIdx = i; else break;
+      for (let i = 0; i < entries.length; i++) {
+        if (entries[i].el.getBoundingClientRect().top <= threshold) activeIdx = i; else break;
       }
       const atEnd = scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 4 && scroll.scrollTop > 0;
       if (atEnd) activeIdx = entries.length - 1;
       setActive(entries[Math.max(0, activeIdx)].id);
-      const items = tocList.querySelectorAll("li");
-      let px = 0;
-      if (activeIdx >= 0 && activeIdx < tops.length - 1) {
-        const item = items[activeIdx];
-        const span = Math.max(1, tops[activeIdx + 1] - tops[activeIdx]);
-        const frac = Math.min(1, Math.max(0, (threshold - tops[activeIdx]) / span));
-        px = item.offsetTop + frac * item.offsetHeight;
-      } else if (activeIdx >= 0) {
-        const item = items[Math.min(activeIdx, items.length - 1)];
-        px = item.offsetTop + (atEnd ? item.offsetHeight : 0);
-      }
-      stripe.style.height = `${px}px`;
     };
     scroll.addEventListener("scroll", updateToc, { passive: true });
 
-    scroll.append(h("div", { class: "rp-i-toc-rail" }, toc), reportCol);
-    const footerNote = h("p", { class: "rp-i-reading-note", "aria-hidden": "true", text: "AI-generated content may be incorrect" });
-    const inner = h("div", { class: "rp-i-panel-inner" }, header, statusChip, focusPill, scroll, footerNote);
-    const panel = h("section", { class: "rp-i-panel", hidden: true, "aria-label": `${data.title}, report` }, inner);
-    const main = h("div", { class: "rp-i-main" }, chat);
-    const area = h("div", { class: "rp-i-area" }, nav, main, panel);
-    canvasI.append(area);
+    const note = h("p", { class: "mm-note", "aria-hidden": "true", text: "AI-generated content may be incorrect" });
+    const inner = h("div", { class: "mm-panel-inner" }, scroll, h("div", { class: "mm-fade", "aria-hidden": "true" }), note, tocToggle, toc, hdrLeft, hdrRight, focusPill, statusChip);
+    const panel = h("section", { class: "mm-panel", hidden: true, "aria-label": `${data.title}, report` }, inner);
+    const main = h("div", { class: "mm-main" }, chat);
+    const area = h("div", { class: "mm-area" }, nav, main, panel);
+    canvas.append(area);
     thread.classList.toggle("is-drafting", phase === "draft");
 
-    /* ---- Export menu ---- */
-    const closeMenu = returnFocus => {
-      if (menu.hidden) return;
-      menu.hidden = true;
-      exportBtn.setAttribute("aria-expanded", "false");
-      menuStatus.textContent = "";
-      if (returnFocus) exportBtn.focus();
+    /* ---- Focus: one model at a time, shared by chips, rows, labels, pills and the header menu ---- */
+    const applyFocus = key => {
+      focus = key;
+      reportDoc.classList.toggle("is-focusing", Boolean(focus));
+      for (const b of blocks) b.el.classList.toggle("is-dim", Boolean(focus) && b.model !== focus);
+      for (const f of focusables) f.el.setAttribute("aria-pressed", String(f.key === focus));
+      for (const row of modelRows) row.el.classList.toggle("is-focus", row.key === focus);
+      for (const item of modelItems) item.setAttribute("aria-checked", String(item.dataset.key === (focus || "all")));
+      focusPill.hidden = !focus;
+      focusText.textContent = focus ? `Showing ${MODELS[focus].name} only.` : "";
+      perspIcon.replaceChildren(focus ? mark(focus, 18) : glyph("perspective", 18));
+      perspIcon.dataset.model = focus || "";
+      perspText.textContent = focus ? MODELS[focus].name : "Report perspectives";
+      live.textContent = focus ? `Showing ${MODELS[focus].name} only` : "Showing all models";
     };
-    exportBtn.addEventListener("click", () => {
-      if (menu.hidden) {
-        menu.hidden = false;
-        exportBtn.setAttribute("aria-expanded", "true");
-        menuItems[0].focus();
-      } else closeMenu(true);
-    });
-    menu.addEventListener("keydown", event => {
-      const index = menuItems.indexOf(document.activeElement);
-      const move = i => { event.preventDefault(); menuItems[(i + menuItems.length) % menuItems.length].focus(); };
-      if (event.key === "ArrowDown") move(index + 1);
-      else if (event.key === "ArrowUp") move(index - 1);
-      else if (event.key === "Home") move(0);
-      else if (event.key === "End") move(menuItems.length - 1);
-      else if (event.key === "Tab") closeMenu(false);
-    });
+
+    /* ---- Menus ---- */
+    const menus = [
+      { button: perspBtn, menu: modelMenu, items: modelItems },
+      { button: exportBtn, menu: exportMenu, items: exportItems }
+    ];
+    const closeMenus = (returnFocus, except) => {
+      for (const m of menus) {
+        if (m === except || m.menu.hidden) continue;
+        m.menu.hidden = true;
+        m.button.setAttribute("aria-expanded", "false");
+        menuStatus.textContent = "";
+        if (returnFocus) m.button.focus();
+      }
+    };
+    const anyMenuOpen = () => menus.some(m => !m.menu.hidden);
+    for (const m of menus) {
+      m.button.addEventListener("click", () => {
+        if (m.menu.hidden) {
+          closeMenus(false, m);
+          m.menu.hidden = false;
+          m.button.setAttribute("aria-expanded", "true");
+          (m.items.find(i => i.getAttribute("aria-checked") === "true") || m.items[0]).focus();
+        } else closeMenus(true);
+      });
+      m.menu.addEventListener("keydown", event => {
+        const index = m.items.indexOf(document.activeElement);
+        const move = i => { event.preventDefault(); m.items[(i + m.items.length) % m.items.length].focus(); };
+        if (event.key === "ArrowDown") move(index + 1);
+        else if (event.key === "ArrowUp") move(index - 1);
+        else if (event.key === "Home") move(0);
+        else if (event.key === "End") move(m.items.length - 1);
+        else if (event.key === "Tab") closeMenus(false);
+      });
+    }
+    modelItems.forEach(item => item.addEventListener("click", () => {
+      const key = item.dataset.key === "all" ? null : item.dataset.key;
+      applyFocus(key);
+      closeMenus(true);
+    }));
 
     const toDataUrl = async url => {
       const blob = await (await fetch(url)).blob();
@@ -517,12 +562,12 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
         for (const rule of list) {
           if (rule.type === CSSRule.FONT_FACE_RULE) {
             const family = rule.style.getPropertyValue("font-family").replace(/["']/g, "").trim();
-            if (family !== "Selawik") continue;
+            if (family !== "Selawik" && family !== "RP Serif") continue;
             let text = rule.cssText;
             const match = text.match(/url\(["']?([^"')]+)["']?\)/);
             if (match) text = text.replace(match[0], `url("${await toDataUrl(new URL(match[1], href || location.href).href)}")`);
             rules.push(text);
-          } else if (href.includes("piece-multimodel.css") && /\.mm-(doc|title|subtitle|authored|auth-row|chips|chip|toggle|chev|bar|expand|why|models|model|block|p|h2|meta|label|dot|rev|figure|gen|caption|chart|legend|create)|\[data-model/.test(rule.cssText) && !/\.mm-(chat|thread|app|progress|working|focus)/.test(rule.cssText)) {
+          } else if (href.includes("piece-multimodel.css") && rule.type === CSSRule.STYLE_RULE) {
             rules.push(rule.cssText);
           } else if (href.includes("piece-report.css") && /^\.rp-scene\b/.test(rule.cssText)) {
             rules.push(rule.cssText);
@@ -538,9 +583,10 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
       clone.classList.remove("is-focusing");
       clone.querySelector(".mm-expand")?.classList.add("is-open");
       clone.querySelectorAll("[inert]").forEach(el => el.removeAttribute("inert"));
+      clone.querySelector(".mm-convert")?.remove();
       clone.querySelectorAll("button").forEach(button => button.setAttribute("tabindex", "-1"));
       const css = await collectCss();
-      const html = `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(data.title)}</title>\n<style>\nbody{margin:0;background:#fff}\n.rp-scene{border-radius:0;padding:24px}\n${css}\n</style>\n</head>\n<body>\n<main class="rp-scene">\n${clone.outerHTML}\n</main>\n</body>\n</html>\n`;
+      const html = `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(data.title)}</title>\n<style>\nbody{margin:0;background:#fff}\n.rp-scene{border-radius:0;padding:24px;overflow:visible}\n${css}\n</style>\n</head>\n<body>\n<main class="rp-scene">\n${clone.outerHTML}\n</main>\n</body>\n</html>\n`;
       const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
       const link = h("a", { href: url, download: "whole-home-backup-energy-systems.html" });
       document.body.append(link);
@@ -548,13 +594,13 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
       link.remove();
       later(() => URL.revokeObjectURL(url), 4000);
     };
-    menuItems.forEach((item, i) => item.addEventListener("click", async () => {
-      const spec = EXPORTS[i];
-      if (spec.key !== "html") {
-        menuStatus.textContent = `${spec.label}: Not part of this prototype`;
+    exportItems.forEach((item, i) => item.addEventListener("click", async () => {
+      const [key, name] = EXPORTS[i];
+      if (key !== "html") {
+        menuStatus.textContent = `${name}: Not part of this prototype`;
         return;
       }
-      closeMenu(true);
+      closeMenus(true);
       try {
         await downloadHtml();
         toast(stage, "Report downloaded as HTML");
@@ -563,77 +609,74 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
         toast(stage, "Could not export the report");
       }
     }));
-    shareBtn.addEventListener("click", () => showStatus("Share: Not part of this prototype"));
-    moreBtn.addEventListener("click", () => showStatus("More actions: Not part of this prototype"));
     sourcesBtn.addEventListener("click", () => showStatus("Sources: Not part of this prototype"));
     const onPointerDown = event => {
-      if (opened && !menu.hidden && !event.target.closest(".rp-i-export-wrap")) closeMenu(false);
+      if (opened && anyMenuOpen() && !event.target.closest(".mm-menu-wrap")) closeMenus(false);
     };
     document.addEventListener("pointerdown", onPointerDown);
     stage.addEventListener("wp-teardown", () => document.removeEventListener("pointerdown", onPointerDown));
 
-    /* ---- Open and close: FLIP from the card's own rect ---- */
-    const open = () => {
+    /* ---- Open and close: FLIP from the card that was used ---- */
+    const flipFrom = (from, s) => {
+      const a = from.getBoundingClientRect();
+      const b = panel.getBoundingClientRect();
+      const sx = a.width / b.width;
+      const sy = a.height / b.height;
+      return { sx, sy, dx: (a.left - b.left) / s, dy: (a.top - b.top) / s, ok: b.width > 0 };
+    };
+    function open(from = card, key = null) {
       if (opened) return;
       opened = true;
+      origin = from;
       const s = scaleOf();
-      const cardRect = card.getBoundingClientRect();
+      const rect = from.getBoundingClientRect();
+      void rect;
       area.classList.add("is-reading");
-      chat.classList.add("is-side");
       panel.hidden = false;
       scroll.scrollTop = 0;
-      const panelRect = panel.getBoundingClientRect();
-      if (!reducedMotion() && panelRect.width) {
-        const sx = cardRect.width / panelRect.width;
-        const sy = cardRect.height / panelRect.height;
-        const dx = (cardRect.left - panelRect.left) / s;
-        const dy = (cardRect.top - panelRect.top) / s;
+      if (key) applyFocus(key);
+      const f = flipFrom(from, s);
+      if (!reducedMotion() && f.ok) {
         panel.animate([
-          { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, borderRadius: `${24 / sx}px / ${24 / sy}px` },
+          { transform: `translate(${f.dx}px, ${f.dy}px) scale(${f.sx}, ${f.sy})`, borderRadius: `${28 / f.sx}px / ${28 / f.sy}px` },
           { transform: "none", borderRadius: "0px" }
-        ], { duration: 300, easing: EASE });
-        inner.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], { duration: 300, easing: "linear" });
+        ], { duration: 320, easing: EASE });
+        inner.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], { duration: 320, easing: "linear" });
       }
       updateToc();
       back.focus({ preventScroll: true });
       live.textContent = `${data.title} report opened`;
       requestAnimationFrame(updateToc);
-    };
+    }
 
     const close = (animate = true) => {
       if (!opened) return;
       opened = false;
-      closeMenu();
+      closeMenus(false);
       const finish = () => {
         panel.hidden = true;
         area.classList.remove("is-reading");
-        chat.classList.remove("is-side");
-        if (animate) card.focus({ preventScroll: true });
+        if (focus) applyFocus(null);
+        if (animate) (origin || card).focus({ preventScroll: true });
       };
       if (animate && !reducedMotion()) {
-        const s = scaleOf();
-        const panelRect = panel.getBoundingClientRect();
-        const cardRect = card.getBoundingClientRect();
-        const sx = cardRect.width / panelRect.width;
-        const sy = cardRect.height / panelRect.height;
-        const dx = (cardRect.left - panelRect.left) / s;
-        const dy = (cardRect.top - panelRect.top) / s;
+        const f = flipFrom(origin || card, scaleOf());
         inner.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: "linear", fill: "forwards" });
         const motion = panel.animate([
           { transform: "none", borderRadius: "0px" },
-          { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, borderRadius: `${24 / sx}px / ${24 / sy}px` }
-        ], { duration: 260, easing: EASE, fill: "forwards" });
+          { transform: `translate(${f.dx}px, ${f.dy}px) scale(${f.sx}, ${f.sy})`, borderRadius: `${28 / f.sx}px / ${28 / f.sy}px` }
+        ], { duration: 280, easing: EASE, fill: "forwards" });
         motion.finished.then(() => { motion.cancel(); inner.getAnimations().forEach(a => a.cancel()); finish(); }, finish);
       } else finish();
       live.textContent = "Back to chat";
     };
 
-    card.addEventListener("click", open);
+    card.addEventListener("click", () => open(card));
     back.addEventListener("click", () => close());
     panel.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
       event.preventDefault();
-      if (!menu.hidden) closeMenu(true);
+      if (anyMenuOpen()) closeMenus(true);
       else close();
     });
     const resizeObserver = new ResizeObserver(updateToc);
@@ -643,24 +686,25 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
     return { open, close, setDraft, isOpen: () => opened };
   };
 
-  canvasI.append(h("p", { class: "mm-loading", text: "Loading the report" }));
+  canvas.append(h("p", { class: "mm-loading", text: "Loading the report" }));
   fetch(DOC_URL)
     .then(response => { if (!response.ok) throw new Error(response.statusText); return response.json(); })
     .then(data => {
-      canvasI.querySelector(".mm-loading")?.remove();
+      canvas.querySelector(".mm-loading")?.remove();
       app = buildApp(data);
     })
     .catch(error => {
       console.error(error);
-      canvasI.querySelector(".mm-loading").textContent = "The sample report could not be loaded.";
+      const note = canvas.querySelector(".mm-loading");
+      if (note) note.textContent = "The sample report could not be loaded.";
     });
 });
 
 WP.registerDemo("multimodel", async d => {
   const enter = el => el?.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
   const leave = el => el?.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
-  const scrollTo = async (target, offset = 90, ms = 1400) => {
-    const sc = d.el(".rp-i-scroll");
+  const scrollTo = async (scroller, target, offset = 140, ms = 1400) => {
+    const sc = d.el(scroller);
     const el = typeof target === "string" ? d.el(target) : target;
     const s = sc.getBoundingClientRect().width / sc.offsetWidth || 1;
     const top = sc.scrollTop + (el.getBoundingClientRect().top - sc.getBoundingClientRect().top) / s - offset;
@@ -677,41 +721,57 @@ WP.registerDemo("multimodel", async d => {
   await d.say("Researcher drafts the report with three models", 600);
   await d.wait(2400);
   d.stage.dispatchEvent(new CustomEvent("mm-show"));
-  await d.wait(1200);
-  await d.say("Open the report beside the chat");
-  await d.click(".rp-i-card");
   await d.wait(1300);
+  await d.say("The report lands as a preview card");
+  await scrollTo(".mm-thread", ".mm-card", 220, 900);
+  await hover(d.el(".mm-card"), 1500);
+  await scrollTo(".mm-thread", ".mm-subcards", 330, 1100);
+  await d.wait(900);
+  await d.say("Expand view opens the report");
+  await scrollTo(".mm-thread", ".mm-card", 220, 900);
+  await d.click(".mm-card");
+  await d.wait(1500);
+  await d.say("The contents card follows the reading");
+  await scrollTo(".mm-scroll", d.el("#mm-s1"), 160, 1700);
+  await d.wait(900);
+  await scrollTo(".mm-scroll", d.el("#mm-s2"), 160, 1500);
+  await d.wait(700);
+  await d.scroll(".mm-scroll", 0, 1200);
   await d.say("Authored by 3 models, each with a colour");
   for (const key of ["gpt", "sonnet", "grok"]) {
     await d.move(`.mm-head .mm-chip[data-model="${key}"]`, 450);
-    await d.wait(350);
+    await d.wait(300);
   }
-  await d.wait(400);
-  await d.say("Expand to see who did what");
   await d.click(".mm-head .mm-toggle");
-  await d.wait(1500);
-  await d.move(".mm-model:nth-of-type(2)", 600);
-  await d.wait(900);
+  await d.wait(1600);
   await d.say("Hover a paragraph to see its model");
-  await scrollTo(blockAt(0), 150, 1300);
+  await scrollTo(".mm-scroll", blockAt(0), 190, 1300);
   await hover(blockAt(0).querySelector(".mm-p"), 1400, blockAt(0));
   await hover(blockAt(2).querySelector(".mm-p"), 1300, blockAt(2));
-  await d.say("Focus one model to dim the rest");
-  await d.click(blockAt(0).querySelector(".mm-label"));
-  await d.wait(1500);
-  await scrollTo(blockAt(3), 200, 1500);
-  await d.wait(1400);
-  await d.click(".mm-focus-clear");
+  await d.say("Pick a perspective from the header");
+  await d.click(".mm-persp");
+  await d.wait(1100);
+  await d.move('.mm-menu-item[data-key="sonnet"]', 500);
+  await d.wait(500);
+  await d.click('.mm-menu-item[data-key="gpt"]');
   await d.wait(900);
-  await d.say("Some paragraphs are reviewed by a second model");
-  await scrollTo(blockAt(2), 160, 1300);
-  await hover(blockAt(2).querySelector(".mm-label"), 1800, blockAt(2));
+  await d.say("Focus one model to dim the rest");
+  await scrollTo(".mm-scroll", blockAt(3), 200, 1500);
+  await d.wait(1500);
+  await d.click(".mm-focus-clear");
+  await d.wait(500);
+  await d.click(blockAt(4).querySelector(".mm-label"));
+  await d.wait(1500);
+  await d.click(".mm-focus-clear");
+  await d.wait(500);
   await d.say("Charts carry the model that made them");
-  await scrollTo(".mm-chart", 120, 1700);
+  await scrollTo(".mm-scroll", ".mm-chart", 160, 1700);
   await hover(d.el(".mm-chart .mm-gen"), 1400, d.el(".mm-chart"));
-  await d.say("Jump to a section from the table of contents");
-  await d.click(".rp-i-toc-item:nth-of-type(4) .rp-i-toc-link");
-  await d.wait(1600);
-  await d.say("Select any model to focus it, select it again to show all", 600);
-  await d.move(".mm-head .mm-chip", 700);
+  await d.say("Convert the report from the end of the chat");
+  await d.click(".mm-back");
+  await d.wait(900);
+  await scrollTo(".mm-thread", ".mm-reply-foot", 520, 1200);
+  await d.wait(500);
+  await d.click('.mm-thread .mm-pill[data-name="PDF"]');
+  await d.wait(1200);
 });
