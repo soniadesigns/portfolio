@@ -293,3 +293,14 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-event
 .post-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: inherit; }
 .contact-alt { display: inline-flex; align-items: center; min-height: 52px; margin-left: 10px; padding: 0 6px; color: #201e1f; font-weight: 600; text-underline-offset: 4px; }
 .contact-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+
+/* section label left, content right */
+@media (min-width: 901px) {
+  :is(.how, .lead, .work, .voices, .about, .contact) { display: grid; grid-template-columns: minmax(160px, 1fr) 4fr; column-gap: clamp(24px, 4vw, 64px); align-items: start; }
+  :is(.how, .lead, .work, .voices, .about, .contact) > * { grid-column: 2; min-width: 0; }
+  :is(.how, .lead, .work, .voices, .about, .contact) > .how-tag { grid-column: 1; grid-row: 1; position: sticky; top: 96px; margin: 0; padding-top: .6em; }
+  :is(.how, .lead, .work, .voices, .about, .contact) :is(.how-list, .lead-thesis, .lead-list, .voices-list, .about-cols) { margin-inline: 0; max-width: none; }
+  .lead-thesis { margin-bottom: clamp(30px, 6vh, 70px); }
+  .about-title { max-width: 1000px; }
+}
+.voices-list blockquote { margin: 0; }
