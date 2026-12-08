@@ -294,13 +294,18 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 79; pointer-event
 .contact-alt { display: inline-flex; align-items: center; min-height: 52px; margin-left: 10px; padding: 0 6px; color: #201e1f; font-weight: 600; text-underline-offset: 4px; }
 .contact-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 
-/* section label left, content right */
-@media (min-width: 901px) {
-  :is(.how, .lead, .work, .voices, .about, .contact) { display: grid; grid-template-columns: minmax(160px, 1fr) 4fr; column-gap: clamp(24px, 4vw, 64px); align-items: start; }
-  :is(.how, .lead, .work, .voices, .about, .contact) > * { grid-column: 2; min-width: 0; }
-  :is(.how, .lead, .work, .voices, .about, .contact) > .how-tag { grid-column: 1; grid-row: 1; position: sticky; top: 96px; margin: 0; padding-top: .6em; }
-  :is(.how, .lead, .work, .voices, .about, .contact) :is(.how-list, .lead-thesis, .lead-list, .voices-list, .about-cols) { margin-inline: 0; max-width: none; }
-  .lead-thesis { margin-bottom: clamp(30px, 6vh, 70px); }
-  .about-title { max-width: 1000px; }
-}
 .voices-list blockquote { margin: 0; }
+
+/* title with the text underneath, at every width */
+.how-list li { grid-template-columns: 1fr; gap: 10px; max-width: 820px; padding: clamp(22px, 3vw, 36px) 0; }
+.how-list li:not(:has(p)) h3 { max-width: none; }
+.how-list p { padding-top: 0; }
+.work-list a { grid-template-columns: 1fr; gap: 6px; }
+.work-list a .mono { grid-column: 1; }
+.work-list a p, .work-list a h3 { grid-column: 1; }
+.lead-list, .how-list { max-width: 820px; }
+.about-cols { grid-template-columns: 1fr; max-width: 820px; }
+.how-list { margin-inline: 0; }
+.work-list li { padding: 0; }
+.work-list a { padding: clamp(14px, 2vw, 22px) 0; }
+.lead-thesis { margin-inline: 0; }
