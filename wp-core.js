@@ -277,7 +277,8 @@
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const CURSOR = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 3l14 8-6.2 1.6L9.6 19Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   const easeInOut = t => -(Math.cos(Math.PI * t) - 1) / 2;
-  const BEAT_VH = 0.3;
+  const BEAT_VH = 0.4;
+  const HOLD_VH = 0.7;
   const PACE = 0.8;
 
   const countBeats = script => (script.toString().match(/\.say\(\s*["'`]\s*[^"'`\s]/g) || []).length;
@@ -292,8 +293,8 @@
     const noteHeight = root.querySelector(".wp-note")?.offsetHeight || 0;
     const pinTop = Math.min(78, innerHeight - (rootHeight - noteHeight) - 8);
     root.style.top = `${pinTop}px`;
-    track.style.minHeight = `${rootHeight + beats * innerHeight * BEAT_VH}px`;
-    Object.assign(state, { pinTop, rootHeight, track });
+    track.style.minHeight = `${rootHeight + beats * innerHeight * BEAT_VH + innerHeight * HOLD_VH}px`;
+    Object.assign(state, { pinTop, rootHeight, track, hold: innerHeight * HOLD_VH });
     window.dispatchEvent(new CustomEvent("wp-layout"));
     return state;
   };
@@ -334,7 +335,7 @@
     };
     const guard = mine => { if (mine !== token) throw new DemoAbort(); };
     // Forward scrolling plays every step at a natural pace. Only a rewind replay or an off-screen prototype is fast-forwarded.
-    const speedy = () => state.offscreen || (state.fast && shown < state.target);
+    const speedy = () => state.offscreen || state.past || (state.fast && shown < state.target);
     const release = () => { const list = waiters; waiters = []; list.forEach(done => done()); };
 
     const helpers = mine => {
@@ -473,13 +474,15 @@
     const driveFromScroll = () => {
       if (state.owned || !state.track) return;
       const rect = state.track.getBoundingClientRect();
-      const span = Math.max(1, state.track.offsetHeight - state.rootHeight);
+      const span = Math.max(1, state.track.offsetHeight - state.rootHeight - state.hold);
       const progress = (state.pinTop - rect.top) / span;
       // The demo always starts the same way: when the prototype scrolls into the lower part of the screen, before it pins.
       const entered = rect.top < innerHeight * 0.75 && rect.bottom > innerHeight * 0.25;
       const next = progress < 0 ? (entered ? 0 : -1) : Math.min(beats - 1, Math.floor(progress * beats));
       const near = rect.bottom > -innerHeight * 1.2 && rect.top < innerHeight * 2.2;
       state.offscreen = rect.bottom < 0 || rect.top > innerHeight;
+      // Leaving the pin early finishes the rest of the demo quickly instead of leaving it half played.
+      state.past = rect.bottom < state.pinTop + state.rootHeight - 4;
       if (next === state.target && (started || !near || next < 0)) return;
       state.target = next;
       if (next >= 0 && !started && !state.owned && near) run();

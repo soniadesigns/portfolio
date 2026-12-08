@@ -251,7 +251,7 @@ WP.register("multimodel", (stage, { h, scene, toast, reducedMotion }) => {
     /* ---- Convert to: pill row used at the end of the chat reply and at the end of the report ---- */
     const CONVERT = [["Pages", "pages"], ["Word", "word"], ["PowerPoint", "ppt"], ["PDF", "pdf"], ["Infographic", "infographic"], ["Audio Overview", "audio"]];
     const convertRow = () => {
-      const notYet = name => { toast(stage, "Not part of this prototype"); live.textContent = `${name}: Not part of this prototype`; };
+      const notYet = name => { if (stage.classList.contains("is-demo")) return; toast(stage, "Not part of this prototype"); live.textContent = `${name}: Not part of this prototype`; };
       const scroller = h("div", { class: "mm-convert-scroll" }, ...CONVERT.map(([name, icon]) => {
         const button = h("button", { class: "mm-pill", type: "button", "data-name": name }, glyph(icon, 20), name);
         button.addEventListener("click", () => notYet(name));

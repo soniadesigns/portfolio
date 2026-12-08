@@ -579,7 +579,7 @@ WP.register("report", (stage, { h, svg, scene, toast, reducedMotion }) => {
 
     /* ---- Convert to: pill row used at the end of the chat reply and at the end of the report ---- */
     const convertRow = () => {
-      const notYet = name => { toast(stage, "Not part of this prototype"); live.textContent = `${name}: Not part of this prototype`; };
+      const notYet = name => { if (stage.classList.contains("is-demo")) return; toast(stage, "Not part of this prototype"); live.textContent = `${name}: Not part of this prototype`; };
       const scroller = h("div", { class: "rp-b-convert-scroll" }, ...CONVERT.map(([name, icon]) => {
         const button = h("button", { class: "rp-b-pill", type: "button", "data-name": name }, glyph(icon, 20), name);
         button.addEventListener("click", () => notYet(name));
