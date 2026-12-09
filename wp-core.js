@@ -499,9 +499,20 @@
       root.style.transform = k > 1.01 ? `translateX(${tx.toFixed(1)}px) scale(${k.toFixed(4)})` : "";
     };
 
+    /* The prototype sits a little zoomed out until it is the thing on screen, then eases in. Desktop only. */
+    const focusZoom = () => {
+      if (innerWidth < 900) { root.style.removeProperty("--zoom"); return; }
+      const rr = root.getBoundingClientRect();
+      const dist = Math.abs((rr.top + rr.bottom) / 2 - innerHeight / 2) / (innerHeight * 0.75);
+      const t = Math.max(0, Math.min(1, 1 - dist));
+      const eased = t * t * (3 - 2 * t);
+      root.style.setProperty("--zoom", (0.88 + 0.18 * eased).toFixed(4));
+    };
+
     const driveFromScroll = () => {
       if (!state.track) return;
       const rect = state.track.getBoundingClientRect();
+      focusZoom();
       if (AUTOPLAY) {
         const rr = root.getBoundingClientRect();
         const seen = Math.min(rr.bottom, innerHeight) - Math.max(rr.top, 0);
