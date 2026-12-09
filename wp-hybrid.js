@@ -129,12 +129,17 @@ WP.register("hybrid-work", (stage, { h, modal, scene }) => {
   stage.classList.add("hw-stage");
   const content = h("div", { class: "hw-content" });
   const switcher = h("div", { class: "wp-seg", role: "group", "aria-label": "Design" });
+  const wide = window.matchMedia("(min-width: 900px)");
   let device = window.matchMedia("(max-width: 700px)").matches ? "Mobile" : "Desktop";
   const controls = new Map();
+  const teardown = () => { for (const child of content.children) child.dispatchEvent(new CustomEvent("wp-teardown")); };
   const build = () => {
     dialog?.close();
-    content.firstElementChild?.dispatchEvent(new CustomEvent("wp-teardown"));
-    content.replaceChildren(device === "Mobile" ? mobile() : desktop());
+    teardown();
+    // On wide screens both designs sit side by side, so the visitor sees desktop and mobile together.
+    content.classList.toggle("hw-both", wide.matches);
+    switcher.hidden = wide.matches;
+    content.replaceChildren(...(wide.matches ? [desktop(), mobile()] : [device === "Mobile" ? mobile() : desktop()]));
     for (const [name, control] of controls) control.setAttribute("aria-pressed", String(device === name));
   };
   for (const name of ["Desktop", "Mobile"]) {
@@ -142,10 +147,12 @@ WP.register("hybrid-work", (stage, { h, modal, scene }) => {
     controls.set(name, control);
     switcher.append(control);
   }
+  wide.addEventListener("change", build);
   stage.append(switcher, content);
   build();
   stage.addEventListener("wp-teardown", () => {
-    content.firstElementChild?.dispatchEvent(new CustomEvent("wp-teardown"));
+    wide.removeEventListener("change", build);
+    teardown();
     dialog?.close();
   }, { once: true });
 });

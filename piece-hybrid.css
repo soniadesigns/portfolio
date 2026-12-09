@@ -91,3 +91,7 @@
 .hw-mobile-footer > span { position: relative; flex: 1; display: grid; place-items: center; }
 .hw-notification { position: absolute; width: 16px; height: 16px; top: 8px; left: calc(50% + 2.5px); border: 2px solid #f8f8f8; border-radius: 50%; background: #d92c2c; color: #fff; font: 600 11px/12px -apple-system, sans-serif; text-align: center; }
 .hw-home-indicator { position: absolute; width: 134px; height: 5px; bottom: 8px; left: 50%; transform: translateX(-50%); border-radius: 100px; background: #000; }
+
+.hw-content.hw-both { display: flex; justify-content: center; align-items: flex-start; gap: clamp(28px, 5vw, 72px); }
+.hw-content.hw-both > .hw-design-host { flex: none; }
+.hw-stage > .wp-seg[hidden] { display: none; }

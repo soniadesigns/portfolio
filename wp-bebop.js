@@ -331,7 +331,7 @@ WP.register("bebop", (stage, { h, scene, toast, reducedMotion, clamp }) => {
   const title = h("h3", { class: "bb-title" }, titleText);
   const badge = h("button", { class: "bb-badge", type: "button" });
   const windows = h("div", { class: "bb-windows" });
-  canvas.append(eyebrow, title, badge, windows, live);
+  canvas.append(eyebrow, title, windows, live);
 
   const TITLES = {
     tools: ["Designer tool menu", "Designer tools in "],
@@ -1070,7 +1070,7 @@ WP.register("bebop", (stage, { h, scene, toast, reducedMotion, clamp }) => {
     }, reducedMotion() ? 200 : 1400);
   }
 
-  badge.addEventListener("click", () => {
+  if (false) badge.addEventListener("click", () => {
     state.layout = state.layout === "after" ? "before" : "after";
     show(false);
     say(state.layout === "after" ? "Showing the After layout" : "Showing the Before layout");
@@ -1150,8 +1150,6 @@ WP.registerDemo("bebop", async d => {
   await d.say("Download as a PNG, or copy the image");
   await d.click(`${A} .bb-dl`, 500);
   await d.wait(900);
-  await d.say("The same edits show in the Before layout");
-  await d.click(".bb-badge", 600);
-  await d.wait(1300);
+  await d.wait(1200);
   await d.say("");
 });
