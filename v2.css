@@ -327,3 +327,8 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 79; pointer-event
 .ch-figs img { display: block; width: 100%; height: auto; border-radius: calc(var(--r) * 1.2); box-shadow: 0 24px 40px -20px rgb(0 0 0 / 35%); }
 .ch-figs figcaption { margin-top: 10px; font: 12px/1.45 var(--mono); opacity: .8; }
 @media (max-width: 760px) { .ch-figs { grid-template-columns: 1fr 1fr; } .ch-figs figure:first-child { grid-column: 1 / -1; } .ch-figs figure:last-child { grid-column: 1 / -1; } }
+
+.post { width: min(504px, calc(100% - 2 * var(--pad))); }
+.post-embed { display: block; width: 100%; height: 980px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 24px 40px -22px rgb(0 0 0 / 45%); }
+@media (max-width: 560px) { .post-embed { height: 1060px; } }
+.post-note { margin-top: 16px; }
