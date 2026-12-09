@@ -134,7 +134,7 @@
     root.style.setProperty("--bar-ink", ink);
     root.style.setProperty("--bar-bg", getComputedStyle(current).backgroundColor);
     root.style.setProperty("--bar-bg-on", current.id === "top" ? "0" : "1");
-    crumb.textContent = current.dataset.name ? `## ${current.dataset.name}` : "";
+    crumb.textContent = current.dataset.name ? current.dataset.name : "";
     if (!settling) history.replaceState(null, "", current.id === "top" ? location.pathname + location.search : `#${current.id}`);
   }
 
