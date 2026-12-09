@@ -329,7 +329,6 @@ WP.register("bebop", (stage, { h, scene, toast, reducedMotion, clamp }) => {
   const eyebrow = h("p", { class: "bb-eyebrow", text: "Image gen in chat" });
   const titleText = h("span", { class: "bb-title-text" });
   const title = h("h3", { class: "bb-title" }, titleText);
-  const badge = h("button", { class: "bb-badge", type: "button" });
   const windows = h("div", { class: "bb-windows" });
   canvas.append(eyebrow, title, windows, live);
 
@@ -1035,9 +1034,6 @@ WP.register("bebop", (stage, { h, scene, toast, reducedMotion, clamp }) => {
     eyebrow.textContent = eyebrowText;
     titleText.textContent = `${prefix}Copilot`;
     title.className = `bb-title bb-title--${state.layout}${state.view === "tools" && state.layout === "after" ? " bb-title--short" : ""}`;
-    badge.textContent = state.layout === "after" ? "After" : "Before";
-    badge.className = `bb-badge bb-badge--${state.layout}`;
-    badge.setAttribute("aria-label", state.layout === "after" ? "Showing the After layout. Switch to the Before layout" : "Showing the Before layout. Switch to the After layout");
   };
 
   const show = focus => {
@@ -1069,12 +1065,6 @@ WP.register("bebop", (stage, { h, scene, toast, reducedMotion, clamp }) => {
       current().focusFirst?.();
     }, reducedMotion() ? 200 : 1400);
   }
-
-  if (false) badge.addEventListener("click", () => {
-    state.layout = state.layout === "after" ? "before" : "after";
-    show(false);
-    say(state.layout === "after" ? "Showing the After layout" : "Showing the Before layout");
-  });
 
   // The pointer drawn in the design marks where to click; it leaves once someone uses the prototype.
   windows.addEventListener("pointerdown", () => canvas.classList.add("bb-used"), true);
