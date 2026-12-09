@@ -280,6 +280,8 @@
   const BEAT_VH = 0.4;
   const HOLD_VH = 0.7;
   const PACE = 0.8;
+  // The demo plays like a video once it is on screen, instead of following the scroll.
+  const AUTOPLAY = true;
 
   const countBeats = script => (script.toString().match(/\.say\(\s*["'`]\s*[^"'`\s]/g) || []).length;
 
@@ -287,6 +289,7 @@
   const layoutTrack = (root, beats, state) => {
     const track = root.parentElement;
     if (!track) return null;
+    if (AUTOPLAY) { Object.assign(state, { pinTop: 0, rootHeight: root.offsetHeight, track, hold: 0 }); return state; }
     track.classList.add("wp-track");
     root.classList.add("wp-sticky");
     const rootHeight = root.offsetHeight;
@@ -316,8 +319,8 @@
 
     const setStatus = mode => {
       status.dataset.mode = mode;
-      status.textContent = mode === "playing" ? "Scroll to play. Select to try it yourself" : mode === "reduced" ? "Play demo" : "Replay demo";
-      status.setAttribute("aria-label", mode === "playing" ? "Demo follows your scroll, select the prototype to try it yourself" : "Play the demo");
+      status.textContent = mode === "playing" ? "Playing. Select to try it yourself" : mode === "reduced" ? "Play demo" : "Replay demo";
+      status.setAttribute("aria-label", mode === "playing" ? "Demo is playing, select the prototype to try it yourself" : "Play the demo");
       stage.classList.toggle("is-demo", mode === "playing");
     };
 
@@ -338,12 +341,15 @@
     };
     const guard = mine => { if (mine !== token) throw new DemoAbort(); };
     // Forward scrolling plays every step at a natural pace. Only a rewind replay or an off-screen prototype is fast-forwarded.
-    const speedy = () => state.offscreen || state.past || (state.fast && shown < state.target);
+    const speedy = () => (!AUTOPLAY && (state.offscreen || state.past)) || (state.fast && shown < state.target);
     const release = () => { const list = waiters; waiters = []; list.forEach(done => done()); };
 
     const helpers = mine => {
       let beat = -1;
-      const pause = async ms => { await sleep(speedy() ? Math.min(ms, 25) : ms * PACE); guard(mine); };
+      const pause = async ms => {
+        await sleep(speedy() ? Math.min(ms, 25) : ms * PACE); guard(mine);
+        while (AUTOPLAY && state.offscreen && !state.fast) { await new Promise(done => waiters.push(done)); guard(mine); }
+      };
       const find = async target => {
         for (let tries = 0; tries < 80; tries += 1) {
           guard(mine);
@@ -468,7 +474,7 @@
     };
 
     const rewind = () => {
-      state.fast = true;
+      state.fast = !AUTOPLAY;
       stop();
       stage.dispatchEvent(new CustomEvent("wp-teardown"));
       mount(root);
@@ -496,6 +502,17 @@
     const driveFromScroll = () => {
       if (!state.track) return;
       const rect = state.track.getBoundingClientRect();
+      if (AUTOPLAY) {
+        const rr = root.getBoundingClientRect();
+        const seen = Math.min(rr.bottom, innerHeight) - Math.max(rr.top, 0);
+        const wasOff = state.offscreen;
+        state.offscreen = seen < Math.min(rr.height, innerHeight) * 0.35;
+        state.target = Infinity;
+        if (state.owned) return;
+        if (!state.offscreen && !started) run();
+        else if (!state.offscreen && wasOff) release();
+        return;
+      }
       grow(rect);
       if (state.owned) return;
       const span = Math.max(1, state.track.offsetHeight - state.rootHeight - state.hold);
