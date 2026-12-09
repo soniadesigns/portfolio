@@ -314,6 +314,10 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 79; pointer-event
 .ch-proto [data-wp].wp-sticky { transform-origin: 0 0; transition: transform 700ms cubic-bezier(0.23, 1, 0.32, 1); will-change: transform; }
 .ch-proto [data-wp].is-grown .wp-note { opacity: 0; transition: opacity 200ms ease; }
 @media (min-width: 1100px) {
-  .ch-proto [data-wp].is-grown .wp-caption { left: 50%; right: auto; top: -46px; bottom: auto; width: auto; max-width: min(560px, calc(100% - 32px)); padding: 8px 16px; border-radius: 999px; background: var(--sc); color: var(--bg); font: 600 14px/1.35 var(--sans); letter-spacing: 0; text-align: center; transform: translate(-50%, 0); }
+  .ch-proto [data-wp].is-grown .wp-caption { width: calc(250px / var(--k, 1)); right: calc(100% + 30px / var(--k, 1)); font-size: calc(clamp(22px, 2.1vw, 31px) / var(--k, 1)); }
 }
 @media (prefers-reduced-motion: reduce) { .ch-proto [data-wp].wp-sticky { transition: none; } }
+
+/* top bar gets the section colour behind it once the hero is gone, so content never runs into the logo */
+.bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--bar-bg, transparent); opacity: calc(var(--bar-bg-on, 0)); transition: opacity 200ms ease-out, background-color 240ms ease-out; pointer-events: none; }
+.bar::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: calc(.09 * var(--bar-bg-on, 0)); mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }

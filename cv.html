@@ -7,45 +7,83 @@
   <meta name="description" content="Resume of Sonia Perunneparampil, Senior Product Designer, AI Experiences at Microsoft. Oslo, Norway.">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="data:,">
-  <link rel="preload" href="./assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    @font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; font-style: normal; src: url("assets/fonts/bricolage.woff2") format("woff2"); font-display: swap; }
-    :root { --ink: #201e1f; --muted: #5a5658; --line: #d9d3cb; --accent: #0f44c6; --paper: #fbf8f3; }
+    @font-face { font-family: "Montserrat"; font-weight: 100 900; font-style: normal; src: url("assets/fonts/montserrat.woff2") format("woff2"); font-display: swap; }
+    :root { --ink: #242424; --olive: #555a46; --muted: #6d6d68; --line: rgb(85 90 70 / 14%); --chip: #ececea; --accent: #0f44c6; }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.5 "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif; }
-    a { color: var(--accent); }
+    body { margin: 0; background: #f2f1ee; color: var(--ink); font: 400 14px/1.6 "Montserrat", "Helvetica Neue", Arial, sans-serif; }
+    a { color: inherit; text-underline-offset: 3px; }
     .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 8px; z-index: 5; }
     .skip:focus { left: 8px; }
-    .page { max-width: 820px; margin: 0 auto; padding: clamp(24px, 5vw, 56px) clamp(18px, 4vw, 40px) 64px; }
-    .top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; font-size: 14px; }
-    .top a { min-height: 44px; display: inline-flex; align-items: center; }
-    h1 { margin: 0; font-size: clamp(30px, 6vw, 48px); font-weight: 800; line-height: 1; letter-spacing: -.04em; }
-    .role { margin: 8px 0 0; font-size: 18px; color: var(--muted); }
-    h2 { margin: 36px 0 12px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-    .contact { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
-    .job, .school { margin: 0 0 22px; }
-    h3 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
-    .meta { margin: 2px 0 8px; color: var(--muted); font-size: 14.5px; }
-    ul.bullets { margin: 0; padding-left: 1.1em; }
-    ul.bullets li { margin: 0 0 5px; }
-    .tags { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-    .tags li { padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; }
-    dl.langs { display: grid; grid-template-columns: max-content 1fr; gap: 4px 20px; margin: 0; }
-    dl.langs dt { font-weight: 700; }
-    dl.langs dd { margin: 0; color: var(--muted); }
-    h4 { margin: 14px 0 6px; font-size: 14px; font-weight: 700; }
-    .recog { margin: 0; padding-left: 1.1em; }
-    .recog li { margin-bottom: 6px; }
+    .top { max-width: 860px; margin: 0 auto; padding: 20px clamp(18px, 4vw, 40px) 0; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; }
+    .top a { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); }
+    .sheet { max-width: 860px; margin: 8px auto 56px; padding: clamp(26px, 5vw, 52px) clamp(20px, 4vw, 48px) 48px; background: #fff; box-shadow: 0 1px 0 rgb(0 0 0 / 4%), 0 24px 60px -30px rgb(0 0 0 / 25%); }
+    header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; }
+    h1 { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: clamp(19px, 5.2vw, 44px); font-weight: 300; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; color: var(--olive); }
+    .role { grid-column: 1; margin: 6px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 400; letter-spacing: .22em; text-transform: uppercase; color: var(--olive); }
+    .portrait { grid-column: 2; grid-row: 1 / span 2; width: clamp(64px, 16vw, 126px); height: clamp(64px, 16vw, 126px); align-self: center; border-radius: 50%; object-fit: cover; }
+    .contact { grid-column: 1 / -1; list-style: none; margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 11.5px; }
+    .layout { display: grid; grid-template-columns: 1fr; gap: 0; margin-top: 26px; }
+    @media (min-width: 760px) {
+      .layout { grid-template-columns: 208px 1fr; grid-template-areas: "side main"; column-gap: 40px; }
+      .side { grid-area: side; }
+      .main { grid-area: main; }
+    }
+    h2 { margin: 0 0 12px; font-size: 11.5px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; color: var(--olive); }
+    section { margin: 0 0 24px; }
+    .side section { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    .side section:last-child { border-bottom: 0; }
+    h3 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+    h4 { margin: 12px 0 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+    p { margin: 0; }
+    .meta { margin: 2px 0 6px; color: var(--muted); font-size: 11.5px; }
+    .job { position: relative; margin: 0 0 18px; padding-left: 0; }
+    .jobs { position: relative; padding-left: 20px; }
+    .jobs::before { content: ""; position: absolute; left: 4px; top: 8px; bottom: 6px; width: 1px; background: rgb(85 90 70 / 45%); }
+    .job::before { content: ""; position: absolute; left: -20px; top: 3px; width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 1.5px solid var(--olive); }
+    ul.bullets { margin: 0; padding-left: 14px; font-size: 12.5px; }
+    ul.bullets li { margin: 0 0 4px; }
+    .tags { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+    .tags li { padding: 2px 10px; border-radius: 999px; background: var(--chip); font-size: 10.5px; line-height: 1.7; }
+    dl.langs { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: 11.5px; }
+    dl.langs dt { font-weight: 700; text-transform: uppercase; }
+    dl.langs dd { margin: 0; color: var(--muted); text-align: right; }
+    .small { font-size: 11.5px; }
+    .small p + p { margin-top: 8px; }
+    .recog { margin: 0; padding: 0; list-style: none; font-size: 11.5px; }
+    .recog li { margin-bottom: 8px; }
+    .school { margin: 0 0 10px; }
+    .school .meta { margin: 1px 0 0; }
     @media print {
-      body { background: #fff; font: 400 10.5pt/1.45 Helvetica, Arial, sans-serif; }
-      h2 { text-transform: none; letter-spacing: .04em; }
-      .contact li + li::before { content: " | "; }
-      .contact { gap: 0; }
+      @page { size: A4; margin: 0; }
+      body { background: #fff; font-size: 9.6pt; }
       .top, .skip { display: none; }
-      .page { max-width: none; padding: 0; }
-      a { color: inherit; text-decoration: none; }
-      h2 { margin-top: 18px; }
+      .sheet { max-width: none; margin: 0; padding: 11mm 13mm 8mm; box-shadow: none; }
+      .layout { grid-template-columns: 54mm 1fr; grid-template-areas: "side main"; column-gap: 11mm; margin-top: 5mm; }
+      .side { grid-area: side; }
+      .main { grid-area: main; }
+      h1 { font-size: 25pt; white-space: nowrap; }
+      .sheet { padding: 9mm 11mm 6mm; }
+      header { gap: 2px 16px; }
+      .role { padding-top: 7px; font-size: 8pt; }
+      .contact { margin-top: 8px; padding-top: 8px; font-size: 7.6pt; }
+      .jobs { padding-left: 16px; } .job::before { left: -16px; }
+      .portrait { width: 24mm; height: 24mm; }
+      body { font-size: 7.8pt; line-height: 1.45; }
+      .small, ul.bullets, dl.langs, .recog { font-size: 7.6pt; }
+      .meta, .tags li { font-size: 7.2pt; }
+      .tags li { padding: 0 7px; line-height: 1.8; }
+      h3 { font-size: 8pt; } h4 { margin: 7px 0 4px; font-size: 7pt; }
+      ul.bullets li { margin-bottom: 2px; }
+      .recog li { margin-bottom: 4px; }
+      h2 { font-size: 8pt; }
+      section { margin-bottom: 10px; }
+      .side section { padding-bottom: 8px; }
+      .job { margin-bottom: 7px; }
+      h2 { margin-bottom: 7px; }
+      a { text-decoration: none; }
       .job, .school { break-inside: avoid; }
     }
   </style>
@@ -58,10 +96,10 @@
     "worksFor": { "@type": "Organization", "name": "Microsoft" },
     "address": { "@type": "PostalAddress", "addressLocality": "Oslo", "addressCountry": "NO" },
     "email": "mailto:sonia.perunne@gmail.com",
-    "url": "https://www.linkedin.com/in/soniape/",
-    "sameAs": ["https://www.linkedin.com/in/soniape/"],
+    "url": "https://soniadesigns.github.io/portfolio/",
+    "sameAs": ["https://www.linkedin.com/in/soniape/", "https://soniadesigns.github.io/portfolio/"],
     "knowsLanguage": ["de", "en", "no", "fr"],
-    "knowsAbout": ["Design leadership", "Design direction", "Cross-team alignment", "Mentoring", "Design systems", "Design strategy", "Inclusive design", "User research", "Generative UI", "Rich output", "AI prototyping", "Prototyping in code", "Workshops", "Storytelling"],
+    "knowsAbout": ["Product vision and strategy", "Team leadership", "Mentoring", "Design systems", "Visual design", "Inclusive design", "User research", "Concept development", "Generative UI", "Prototyping in code", "Workshops", "Visual storytelling"],
     "alumniOf": [
       { "@type": "CollegeOrUniversity", "name": "Universität Siegen" },
       { "@type": "CollegeOrUniversity", "name": "Norwegian University of Science and Technology (NTNU)" },
@@ -72,122 +110,140 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to the resume</a>
-  <div class="page">
-    <nav class="top" aria-label="Resume">
-      <a href="./">Back to the portfolio</a>
-      <a href="./Sonia-Perunneparampil-Resume.pdf" download>Download as PDF</a>
-    </nav>
-    <main id="main">
-      <header>
-        <h1>Sonia Perunneparampil</h1>
-        <p class="role">Senior Product Designer, AI Experiences</p>
-        <ul class="contact" aria-label="Contact">
-          <li><a href="mailto:sonia.perunne@gmail.com">sonia.perunne@gmail.com</a></li>
-          <li><a href="https://www.linkedin.com/in/soniape/">linkedin.com/in/soniape</a></li>
-          <li>Oslo, Norway</li>
-        </ul>
-      </header>
+  <nav class="top" aria-label="Resume">
+    <a href="./">Back to the portfolio</a>
+    <a href="./Sonia-Perunneparampil-Resume.pdf" download>Download as PDF</a>
+  </nav>
+  <div class="sheet">
+    <header>
+      <h1>Sonia Perunneparampil</h1>
+      <p class="role">Senior Product Designer, AI Experiences</p>
+      <img class="portrait" src="./assets/sonia-portrait.jpg" alt="Portrait of Sonia Perunneparampil" width="240" height="240">
+      <ul class="contact" aria-label="Contact">
+        <li><a href="mailto:sonia.perunne@gmail.com">sonia.perunne@gmail.com</a></li>
+        <li><a href="https://www.linkedin.com/in/soniape/">linkedin.com/in/soniape</a></li>
+        <li><a href="https://soniadesigns.github.io/portfolio/">soniadesigns.github.io/portfolio</a></li>
+        <li>Oslo, Norway</li>
+      </ul>
+    </header>
 
-      <section aria-labelledby="summary">
-        <h2 id="summary">Professional summary</h2>
-        <p>I lead product design across AI Experiences, setting direction for shared patterns and interactions across Copilot and Microsoft 365. I connect design, research, product and engineering, work alongside engineers in product code, and mentor designers through reviews, workshops and demos.</p>
-      </section>
+    <div class="layout">
+      <main class="main" id="main">
+        <section aria-labelledby="summary">
+          <h2 id="summary">Professional summary</h2>
+          <p class="small">I lead designers in Generative UX, shaping how people interact with AI across Copilot and Microsoft 365. I set product direction with design, research, product and engineering, prototyping in code to explore ideas and shape decisions.</p>
+        </section>
 
-      <section aria-labelledby="experience">
-        <h2 id="experience">Work experience</h2>
+        <section aria-labelledby="experience">
+          <h2 id="experience">Work experience</h2>
+          <div class="jobs">
+            <article class="job">
+              <h3>Senior Product Designer, AI Experiences</h3>
+              <p class="meta">Microsoft | <time datetime="2026-03">March 2026</time> - Present</p>
+              <ul class="bullets">
+                <li>Led a cross-product strategy for how people understand, verify and use AI-generated content, aligning teams on shared patterns and priorities.</li>
+                <li>Led the reading experience for Researcher, Copilot&rsquo;s AI research tool, and worked with Microsoft&rsquo;s Fluent design system team on shared report patterns. Satya Nadella shared a vision I shaped for comparing reports from different AI models.</li>
+              </ul>
+            </article>
+            <article class="job">
+              <h3>Senior User Experience Designer, Core AI</h3>
+              <p class="meta">Microsoft | <time datetime="2024-09">September 2024</time> - <time datetime="2026-03">March 2026</time></p>
+              <ul class="bullets">
+                <li>Led visual design for AI assistants and defined a way to work with AI beside a document, later adopted across Copilot.</li>
+                <li>Defined a framework for AI reports, structuring insights, visuals and timelines. The work was featured at Microsoft Ignite.</li>
+              </ul>
+            </article>
+            <article class="job">
+              <h3>User Experience Designer II, M365 Core AI</h3>
+              <p class="meta">Microsoft | <time datetime="2021-12">December 2021</time> - <time datetime="2024-08">August 2024</time></p>
+              <ul class="bullets">
+                <li>Led identity and collaboration design across Microsoft 365, including self-expression and hybrid work.</li>
+                <li>Established shared patterns with product, research and engineering teams across Teams, Microsoft Research and Identity.</li>
+              </ul>
+            </article>
+            <article class="job">
+              <h3>User Experience Designer</h3>
+              <p class="meta">Microsoft | <time datetime="2020-12">December 2020</time> - <time datetime="2021-11">November 2021</time></p>
+              <ul class="bullets">
+                <li>Designed experiences for self-expression and hybrid work, from research and prototyping through delivery.</li>
+              </ul>
+            </article>
+            <article class="job">
+              <h3>Research Assistant, Human-Computer Interaction</h3>
+              <p class="meta">Universit&auml;t Siegen | <time datetime="2017-10">October 2017</time> - <time datetime="2020-03">March 2020</time></p>
+              <ul class="bullets">
+                <li>Planned and conducted research and prototyped SpeakOut, a platform that helps university students find relevant support and services.</li>
+              </ul>
+            </article>
+            <article class="job">
+              <h3>Marketing, Campaign and Creation</h3>
+              <p class="meta">Lufthansa | <time datetime="2017-03">March 2017</time> - <time datetime="2017-08">August 2017</time></p>
+              <ul class="bullets">
+                <li>Coordinated product marketing campaigns and an external agency, and organised photo shoots and video production.</li>
+              </ul>
+            </article>
+            <article class="job">
+              <h3>Product Designer, KHdesign</h3>
+              <p class="meta">echd&reg; | <time datetime="2016-09">September 2016</time> - <time datetime="2017-02">February 2017</time></p>
+              <ul class="bullets">
+                <li>Contributed to product, identity and packaging design and created 3D visualisations. Several designs made it onto store shelves.</li>
+              </ul>
+            </article>
+            <article class="job">
+              <h3>Sales for DJI Drones</h3>
+              <p class="meta">DJI | <time datetime="2015-06">June 2015</time> - <time datetime="2015-10">October 2015</time></p>
+              <ul class="bullets">
+                <li>Advised customers in English and German and demonstrated drones in live flights.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+      </main>
 
-        <article class="job">
-          <h3>Senior Product Designer, AI Experiences</h3>
-          <p class="meta">Microsoft | <time datetime="2026-03">March 2026</time> to Present</p>
-          <ul class="bullets">
-            <li>Led design strategy for AI-generated content across products, aligning teams on shared patterns and priorities.</li>
-            <li>Led the reading experience for AI research reports and mentored a designer through delivery. Shaped a report-comparison vision shared by Satya Nadella.</li>
+      <aside class="side" aria-label="Skills, languages and education">
+        <section aria-labelledby="languages">
+          <h2 id="languages">Languages</h2>
+          <dl class="langs">
+            <dt>German</dt><dd>Native</dd>
+            <dt>English</dt><dd>Proficient</dd>
+            <dt>Norwegian</dt><dd>Basic comprehension</dd>
+            <dt>French</dt><dd>Elementary</dd>
+          </dl>
+        </section>
+
+        <section aria-labelledby="skills">
+          <h2 id="skills">Skills</h2>
+          <h4>Leadership</h4>
+          <ul class="tags"><li>Product vision &amp; strategy</li><li>Team leadership</li><li>Mentoring</li></ul>
+          <h4>Design &amp; research</h4>
+          <ul class="tags"><li>Design systems</li><li>Visual design</li><li>Inclusive design</li><li>User research</li><li>Concept development</li></ul>
+          <h4>AI &amp; practice</h4>
+          <ul class="tags"><li>Generative UI</li><li>Prototyping in code</li><li>Workshops</li><li>Visual storytelling</li></ul>
+        </section>
+
+        <section aria-labelledby="tools">
+          <h2 id="tools">Tools</h2>
+          <div class="small"><p>Figma, Adobe Photoshop, Illustrator, Premiere Pro, After Effects</p><p>GitHub Copilot, Claude Code, Codex</p></div>
+        </section>
+
+        <section aria-labelledby="recognition">
+          <h2 id="recognition">Recognition</h2>
+          <ul class="recog">
+            <li>Microsoft Global Hackathon: three team awards with Cornell University.</li>
+            <li>2021 Global Hackathon: Executive Challenge and Quality Award.</li>
+            <li>OSSE Demo Show: Future of Work team win; three honorable mentions.</li>
+            <li>UX Challenge: 4th place, German UPA (2019).</li>
           </ul>
-        </article>
+        </section>
 
-        <article class="job">
-          <h3>Senior User Experience Designer, Core AI</h3>
-          <p class="meta">Microsoft | <time datetime="2024-09">September 2024</time> to <time datetime="2026-03">March 2026</time></p>
-          <ul class="bullets">
-            <li>Led visual design for AI assistants and defined a way to work with AI beside a document, later adopted across Copilot.</li>
-            <li>Defined a framework for AI reports, structuring insights, visuals and timelines. The work was featured at Microsoft Ignite.</li>
-          </ul>
-        </article>
-
-        <article class="job">
-          <h3>User Experience Designer II, M365 Core AI</h3>
-          <p class="meta">Microsoft | <time datetime="2021-12">December 2021</time> to <time datetime="2024-08">August 2024</time></p>
-          <ul class="bullets">
-            <li>Led identity and collaboration design across Microsoft 365, including self-expression and hybrid work.</li>
-            <li>Established shared patterns with product, research and engineering teams across Teams, Microsoft Research and Identity.</li>
-          </ul>
-        </article>
-
-        <article class="job">
-          <h3>User Experience Designer</h3>
-          <p class="meta">Microsoft | <time datetime="2020-12">December 2020</time> to <time datetime="2021-11">November 2021</time></p>
-          <ul class="bullets">
-            <li>Designed experiences for self-expression and hybrid work, from research and prototyping through delivery.</li>
-          </ul>
-        </article>
-
-        <article class="job">
-          <h3>Research Assistant, Human-Computer Interaction</h3>
-          <p class="meta">Universität Siegen | <time datetime="2017-10">October 2017</time> to <time datetime="2020-03">March 2020</time></p>
-          <ul class="bullets">
-            <li>Planned and conducted research and prototyped SpeakOut, a platform that helps university students find relevant support and services.</li>
-          </ul>
-        </article>
-      </section>
-
-      <section aria-labelledby="education">
-        <h2 id="education">Education</h2>
-        <div class="school">
-          <h3>Erasmus Exchange, Industrial Design Engineering</h3>
-          <p class="meta">Norwegian University of Science and Technology (NTNU) | 2018 to 2019</p>
-        </div>
-        <div class="school">
-          <h3>MSc, Human Computer Interaction</h3>
-          <p class="meta">Universität Siegen | 2017 to 2020</p>
-        </div>
-        <div class="school">
-          <h3>BSc, Digital Media</h3>
-          <p class="meta">Hochschule Fulda | 2012 to 2017</p>
-        </div>
-      </section>
-
-      <section aria-labelledby="skills">
-        <h2 id="skills">Skills</h2>
-        <h4>Design leadership</h4>
-        <ul class="tags"><li>Design direction</li><li>Cross-team alignment</li><li>Mentoring</li></ul>
-        <h4>Product design</h4>
-        <ul class="tags"><li>Design systems</li><li>Design strategy</li><li>Inclusive design</li><li>User research</li></ul>
-        <h4>AI experiences</h4>
-        <ul class="tags"><li>Generative UI</li><li>Rich output</li><li>AI prototyping</li></ul>
-        <h4>Practice</h4>
-        <ul class="tags"><li>Prototyping in code</li><li>Workshops</li><li>Storytelling</li></ul>
-      </section>
-
-      <section aria-labelledby="languages">
-        <h2 id="languages">Languages</h2>
-        <dl class="langs">
-          <dt>German</dt><dd>Native</dd>
-          <dt>English</dt><dd>Proficient</dd>
-          <dt>Norwegian</dt><dd>Basic comprehension</dd>
-          <dt>French</dt><dd>Elementary</dd>
-        </dl>
-      </section>
-
-      <section aria-labelledby="recognition">
-        <h2 id="recognition">Recognition</h2>
-        <ul class="recog">
-          <li>Microsoft Global Hackathon: three awards for a team collaboration with Cornell University.</li>
-          <li>2021 Global Hackathon: Executive Challenge and Quality Award, with my team.</li>
-          <li>OSSE Demo Show: Future of Work challenge winner with my team, plus three honorable mentions.</li>
-          <li>UX Challenge: 4th place, German UXPA (2019).</li>
-        </ul>
-      </section>
-    </main>
+        <section aria-labelledby="education">
+          <h2 id="education">Education</h2>
+          <div class="school"><h3>Erasmus Exchange</h3><p class="meta">Industrial Design Engineering, NTNU | 2018 - 2019</p></div>
+          <div class="school"><h3>MSc, Human-Computer Interaction</h3><p class="meta">Universit&auml;t Siegen | 2017 - 2020</p></div>
+          <div class="school"><h3>BASc, Digital Media</h3><p class="meta">Hochschule Fulda | 2012 - 2017</p></div>
+        </section>
+      </aside>
+    </div>
   </div>
 </body>
 </html>

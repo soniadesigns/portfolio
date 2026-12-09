@@ -453,6 +453,8 @@ WP.register("report", (stage, { h, svg, scene, toast, reducedMotion }) => {
     audio: stroke('<path d="M4 12v-1.5a6 6 0 0 1 12 0V12M4 12h2v4H5a1 1 0 0 1-1-1zM16 12h-2v4h1a1 1 0 0 0 1-1z"/>'),
     download: stroke('<path d="M10 3v10m0 0 3.5-3.5M10 13 6.5 9.5M4 16.5h12"/>'),
     copilot: stroke('<rect x="3.5" y="5.5" width="8.5" height="9" rx="3.2" transform="rotate(-18 7.75 10)"/><rect x="8" y="5.5" width="8.5" height="9" rx="3.2" transform="rotate(18 12.25 10)"/>'),
+    search: '<path fill="currentColor" d="M13.73 14.44a6.5 6.5 0 1 1 .7-.7l3.42 3.4a.5.5 0 0 1-.63.77l-.07-.06zm-.71-.71A5.5 5.5 0 0 0 15 9.5a5.5 5.5 0 1 0-1.98 4.23"/>',
+    planet: '<path fill="currentColor" d="M10 3.5a6.5 6.5 0 0 0-6.47 7.15c-.5.06-.82.01-1-.06a8 8 0 0 1 .01-1.38c-.83.13-1.33.58-1.48.98a.8.8 0 0 0 .04.68c.12.22.38.47.89.66q.89.36 2.92-.15 2-.52 4.89-1.83a32 32 0 0 1 5.06-1.9c1.4-.36 2.6-.46 3.5-.12q1.01.38 1.42 1.11c.26.49.28 1.03.1 1.52-.35.9-1.33 1.57-2.6 1.65a7.5 7.5 0 0 1-13.82 1.86q.53-.04 1.08-.13a6.5 6.5 0 0 0 11.93-4.2q.74-.06 1 .07a8 8 0 0 1-.01 1.38c.83-.12 1.32-.57 1.48-.98a.8.8 0 0 0-.04-.69c-.12-.22-.38-.47-.88-.65q-.9-.36-2.92.15-2 .52-4.89 1.84a32 32 0 0 1-5.06 1.9c-1.4.35-2.6.44-3.51.1a2.6 2.6 0 0 1-1.42-1.1 1.8 1.8 0 0 1-.1-1.52c.35-.9 1.33-1.56 2.6-1.65a7.5 7.5 0 0 1 13.82-1.86 9 9 0 0 0-1.08.13A6.5 6.5 0 0 0 10 3.5"/>',
     newchat: '<path fill="currentColor" d="M10.5 4a.5.5 0 0 1 0 1H6a2 2 0 0 0-2 2v7c0 1.1.9 2 2 2h7a2 2 0 0 0 2-2V9.5a.5.5 0 1 1 1 0V14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm5.65-.85a.5.5 0 1 1 .7.7l-7.79 7.8L8 12l.35-1.06z"/>',
     library: '<path fill="currentColor" d="M2 3.5C2 2.67 2.67 2 3.5 2h1C5.33 2 6 2.67 6 3.5v12.98c0 .83-.67 1.5-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5zM3.5 3a.5.5 0 0 0-.5.5v12.98c0 .28.22.5.5.5h1a.5.5 0 0 0 .5-.5V3.5a.5.5 0 0 0-.5-.5zm3.5.5C7 2.67 7.67 2 8.5 2h1c.83 0 1.5.67 1.5 1.5v12.98c0 .83-.67 1.5-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5zM8.5 3a.5.5 0 0 0-.5.5v12.98c0 .28.22.5.5.5h1a.5.5 0 0 0 .5-.5V3.5a.5.5 0 0 0-.5-.5zm7.22 3.16a1.5 1.5 0 0 0-1.87-1.1l-.75.2A1.5 1.5 0 0 0 12.04 7l2 9.8c.18.84 1.02 1.36 1.84 1.15l.99-.25c.79-.2 1.27-1 1.1-1.78zM14.12 6a.5.5 0 0 1 .62.37L17 16.14a.5.5 0 0 1-.37.6l-.98.25a.5.5 0 0 1-.61-.39l-2-9.8a.5.5 0 0 1 .35-.58z"/>',
     agents: '<path fill="currentColor" d="M9.5 2a.5.5 0 1 1 0 1H6.69q-.41.01-.64.35L2.11 9.6a.8.8 0 0 0 0 .8l3.87 6.13a1 1 0 0 0 .85.47h.02a1 1 0 0 0 .96-.74l3.4-12.78A2 2 0 0 1 13.16 2h.02a2 2 0 0 1 1.7.93l3.86 6.14c.36.57.36 1.3 0 1.86l-3.94 6.25c-.32.51-.88.82-1.48.82H10.5a.5.5 0 0 1 0-1h2.8q.42-.01.64-.35l3.94-6.25a.8.8 0 0 0 0-.8l-3.86-6.13a1 1 0 0 0-.85-.47h-.02a1 1 0 0 0-.97.74l-3.4 12.78A2 2 0 0 1 6.85 18h-.02a2 2 0 0 1-1.7-.93l-3.86-6.14a1.8 1.8 0 0 1 0-1.86L5.2 2.82C5.53 2.3 6.09 2 6.69 2z"/>',
@@ -568,10 +570,10 @@ WP.register("report", (stage, { h, svg, scene, toast, reducedMotion }) => {
     const nav = h("div", { class: "rp-b-nav", "aria-hidden": "true" },
       row(12, 12, "rp-b-nav-mark", glyph("copilot", 24), null, h("span", { class: "rp-b-nav-grid" }, glyph("grid", 20))),
       row(49, 58, "", glyph("newchat", 20), "New Chat"),
-      row(83, 94, "", im("nav-search.svg", "", 20), "Search"),
+      row(83, 94, "", glyph("search", 20), "Search"),
       row(117, 117, "rp-b-wide", glyph("library", 20), "Library"),
       row(151, 130, "", glyph("agents", 20), "Agents"),
-      row(188, 188, "rp-b-wide rp-b-nav-sub", im("planet-outline.svg", "", 20), "Researcher"),
+      row(188, 188, "rp-b-wide rp-b-nav-sub", glyph("planet", 20), "Researcher"),
       row(228, 228, "rp-b-wide", glyph("folder", 20), "Projects"),
       row(268, 268, "rp-b-wide", glyph("chats", 20), "Chats"),
       ...CHAT_LIST.map((text, i) => row(310 + i * 38, 310 + i * 38, "rp-b-wide rp-b-nav-chat", null, text)),
@@ -605,7 +607,7 @@ WP.register("report", (stage, { h, svg, scene, toast, reducedMotion }) => {
 
     /* ---- Chat ---- */
     const chatHead = h("div", { class: "rp-b-chat-head", "aria-hidden": "true" },
-      h("span", { class: "rp-b-chat-title" }, im("planet-outline.svg", "", 20), h("b", { text: TITLE }), h("span", { class: "rp-b-auto" }, "Auto", glyph("chevron", 14))),
+      h("span", { class: "rp-b-chat-title" }, glyph("planet", 20), h("b", { text: TITLE }), h("span", { class: "rp-b-auto" }, "Auto", glyph("chevron", 14))),
       h("span", { class: "rp-b-float rp-b-chat-actions" }, im("shield-check.svg", "", 20), glyph("chat", 20), glyph("more", 20)));
 
     const tip = h("span", { class: "rp-b-tip", text: "Expand view" });
@@ -651,7 +653,7 @@ WP.register("report", (stage, { h, svg, scene, toast, reducedMotion }) => {
     };
 
     const back = h("button", { class: "rp-b-icon rp-b-back", type: "button", "aria-label": "Back to chat" }, glyph("arrowLeft", 20));
-    const hdrLeft = h("div", { class: "rp-b-float rp-b-hdr-left" }, back, im("planet-outline.svg", "rp-b-hdr-glyph", 20), h("h2", { class: "rp-b-hdr-title", text: TITLE }));
+    const hdrLeft = h("div", { class: "rp-b-float rp-b-hdr-left" }, back, glyph("planet", 20, "rp-b-hdr-glyph"), h("h2", { class: "rp-b-hdr-title", text: TITLE }));
 
     const exportBtn = h("button", { class: "rp-b-icon rp-b-export", type: "button", "aria-haspopup": "menu", "aria-expanded": "false", "aria-label": "Export" }, im("arrow-export.svg", "", 20));
     const menuStatus = h("p", { class: "rp-b-menu-status", role: "status", "aria-live": "polite" });

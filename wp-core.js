@@ -474,21 +474,21 @@
       mount(root);
     };
 
-    /* While the demo runs the prototype grows to fill the screen, then settles back as the page scrolls on. */
+    /* While the demo runs the prototype grows into the room beside the caption column, then settles back. */
     const grow = rect => {
       const on = innerWidth >= 900 && rect.top < state.pinTop + innerHeight * 0.2 && rect.bottom > state.pinTop + state.rootHeight + 4;
       let k = 1, tx = 0;
       if (on) {
         const noteH = root.querySelector(".wp-note")?.offsetHeight || 0;
-        const barH = root.querySelector(".wp-bar")?.offsetHeight || 0;
         const visibleH = state.rootHeight - noteH;
         const w = root.offsetWidth;
-        k = Math.min(1.45, (innerWidth - 2 * 28) / w, (innerHeight - state.pinTop - 14) / visibleH);
+        const edge = innerWidth - 28;
+        k = Math.min(1.45, (edge - 56 - 290) / w, (innerHeight - state.pinTop - 14) / visibleH);
         k = Math.max(1, k);
         const left = state.track.getBoundingClientRect().left + root.offsetLeft;
-        tx = (innerWidth - w * k) / 2 - left;
-        root.style.setProperty("--grow-pad", `${Math.round(barH)}px`);
+        tx = Math.max(0, edge - w * k - left);
       }
+      root.style.setProperty("--k", k.toFixed(4));
       root.classList.toggle("is-grown", on && k > 1.01);
       root.style.transform = k > 1.01 ? `translateX(${tx.toFixed(1)}px) scale(${k.toFixed(4)})` : "";
     };
